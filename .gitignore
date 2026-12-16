@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.DS_Store
+Thumbs.db
+*.log
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Editor folders
+.idea/
+.vscode/

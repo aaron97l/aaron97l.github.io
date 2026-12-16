@@ -1,0 +1,22 @@
+{
+  "name": "aaron-notes-blog",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A clean, Markdown-powered personal study notes blog.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && node scripts/serve.mjs",
+    "preview": "node scripts/serve.mjs",
+    "new": "node scripts/new-note.mjs"
+  },
+  "dependencies": {
+    "gray-matter": "^4.0.3",
+    "highlight.js": "^11.13.0",
+    "markdown-it": "^15.1.0",
+    "markdown-it-task-lists": "^2.1.1"
+  }
+}

@@ -11,6 +11,7 @@
 - 在 `notes/` 目录里新建一个 Markdown 文件，提交后自动发布；
 - 支持标题、标签、摘要、置顶、草稿、任务清单、代码高亮和表格；
 - 自动生成文章目录、阅读进度、上下篇导航、标签页、RSS 和站点地图；
+- 支持把完整 HTML 作为独立笔记页面发布，保留交互图表和原始目录；
 - 支持站内搜索和标签筛选；
 - 内置浅色 / 深色主题，适配手机和桌面端；
 - 不需要数据库或服务器，全部内容都在 Git 仓库里。
@@ -63,6 +64,26 @@ npm run dev
 
 > 图片可以放在 `public/images/` 目录中，并在笔记里写成 `![图片说明](/images/example.png)`。如果直接通过 GitHub 网页上传图片，GitHub 自动生成的图片链接同样可以使用。
 
+### 完整保留交互式 HTML
+
+普通的 HTML 转 Markdown 会丢失图表、公式排版和交互控件。遇到需要原样保留的教程时，可以把它作为完整 HTML 笔记发布：
+
+1. 把原始 HTML 文件放到 `content/raw/`，例如 `content/raw/transformer-tutorial.html`；
+2. 在 `notes/` 新建一个 Markdown 文件，只写 front matter，并用 `rawHtml` 指向该文件：
+
+```markdown
+---
+title: "完整 HTML 笔记标题"
+date: 2026-12-20
+tags: [交互教程, Transformer]
+summary: "用一两句话概括这篇笔记。"
+readingTime: 45
+rawHtml: "content/raw/transformer-tutorial.html"
+---
+```
+
+构建时这篇笔记会直接使用原始 HTML 作为页面，不再套用博客模板，因此原始目录、SVG 图表、MathJax 公式、按钮和滑块等交互控件都会保留。
+
 ## 配置站点
 
 站点标题、简介、作者、GitHub 用户名、首页文案等都集中在 [`site.config.mjs`](./site.config.mjs) 中。修改后提交即可。
@@ -82,6 +103,7 @@ npm run dev
 │   ├── _template.md               # 模板文件，不会被发布
 │   └── 2026-12-16-welcome.md      # 示例笔记
 ├── content/about.md               # 关于页正文
+├── content/raw/                   # 原样发布的完整 HTML 页面
 ├── public/                        # 静态资源（favicon、图片等）
 ├── scripts/
 │   ├── build.mjs                  # 构建脚本

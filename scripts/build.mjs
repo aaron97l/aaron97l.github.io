@@ -98,6 +98,27 @@ function loadNotes(md, { includeDrafts = false } = {}) {
     const fm = parsed.data || {};
     if (asBoolean(fm.draft) && !includeDrafts) continue;
 
+    // A rawHtml note is served as its own complete HTML document instead of
+    // going through the Markdown renderer and the blog layout. This preserves
+    // interactive charts, animations, MathJax output, and the page's own TOC.
+    const declaredRawHtml = typeof fm.rawHtml === 'string' ? fm.rawHtml.trim() : '';
+    let rawHtml = '';
+    if (declaredRawHtml) {
+      const rawPath = path.resolve(root, declaredRawHtml);
+      const rootPrefix = `${root}${path.sep}`;
+      if (!rawPath.startsWith(rootPrefix)) {
+        throw new Error(
+          `rawHtml 路径必须位于项目目录内：notes/${filename} → ${declaredRawHtml}`,
+        );
+      }
+      if (!fs.existsSync(rawPath) || !fs.statSync(rawPath).isFile()) {
+        throw new Error(
+          `找不到 notes/${filename} 指定的 rawHtml 文件：${declaredRawHtml}`,
+        );
+      }
+      rawHtml = fs.readFileSync(rawPath, 'utf8');
+    }
+
     let body = String(parsed.content || '').trim();
     const leadingH1 = body.match(/^#\s+(.+?)\s*(?:\r?\n|$)/);
     const h1Title = leadingH1 ? leadingH1[1].trim() : '';
@@ -116,11 +137,15 @@ function loadNotes(md, { includeDrafts = false } = {}) {
     const stat = fs.statSync(filePath);
     const date =
       normalizeDate(fm.date) || filenameDate || dateFromFileStat(stat);
-    const title = String(fm.title || h1Title || rawSlug || baseName).trim();
+    const rawTitleMatch = rawHtml.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+    const rawTitle = rawTitleMatch
+      ? rawTitleMatch[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+      : '';
+    const title = String(fm.title || h1Title || rawTitle || rawSlug || baseName).trim();
     const tags = parseTags(fm.tags);
     const mdEnv = {};
-    const html = md.render(body, mdEnv);
-    const plain = U.stripHtml(html);
+    const html = rawHtml ? '' : md.render(body, mdEnv);
+    const plain = U.stripHtml(rawHtml || html);
     const summary = fm.summary
       ? String(fm.summary).trim()
       : U.truncate(plain, 150);
@@ -144,6 +169,7 @@ function loadNotes(md, { includeDrafts = false } = {}) {
       plain,
       body,
       filename,
+      rawHtml,
     });
   }
 
@@ -433,6 +459,19 @@ export function build() {
 
   for (const note of orderedNotes) {
     const notePath = `notes/${encodeURIComponent(note.slug)}/`;
+    if (note.rawHtml) {
+      const faviconLink = `<link rel="icon" href="${ctx.href('favicon.svg')}" type="image/svg+xml">`;
+      const rawHtml = /<link[^>]+rel=["'](?:icon|shortcut icon)["']/i.test(
+        note.rawHtml,
+      )
+        ? note.rawHtml
+        : note.rawHtml.replace(/<\/head>/i, `  ${faviconLink}\n</head>`);
+      U.writeFile(
+        path.join(distDir, 'notes', note.slug, 'index.html'),
+        rawHtml,
+      );
+      continue;
+    }
     writePage(path.join('notes', note.slug, 'index.html'), {
       content: T.postContent(ctx, note),
       title: note.title,

@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="从向量、矩阵投影到注意力、梯度、RoPE、多头与 KV Cache 的交互式 QKV 教程">
+<title>Q · K · V｜注意力机制，从零到透彻理解</title>
+<style>
+:root{color-scheme:light;--bg:#f7f7f2;--paper:#fffefa;--ink:#1b2c36;--muted:#52636c;--edge:#d9dedb;--q:#176baf;--k:#a45716;--v:#197462;--a:#684ba1;--qbg:#e7f1fb;--kbg:#fff0db;--vbg:#e2f4ed;--abg:#f0ebfa;--strong:#153946;--mark:#0d756c;--shadow:0 10px 30px #233f4410}
+[data-theme=dark]{color-scheme:dark;--bg:#121d24;--paper:#1b2931;--ink:#e8f2f3;--muted:#afc2c8;--edge:#3b5059;--q:#89c9ff;--k:#ffc17a;--v:#83d9bc;--a:#c7b0ff;--qbg:#253f56;--kbg:#4b3929;--vbg:#24483d;--abg:#3e3557;--strong:#bfeae9;--mark:#91dbc8;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:65px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.85 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}a{color:var(--mark);text-underline-offset:3px}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer;border:1px solid var(--edge);background:var(--paper);border-radius:8px;padding:6px 12px}button:hover{border-color:var(--mark)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--mark);outline-offset:3px}button.primary{color:#fff;background:#19786e;border-color:#19786e}button.small{font-size:13px;padding:4px 10px}input[type=range]{accent-color:#19786e;width:100%}
+header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--edge);background:var(--paper)}.topbar{max-width:1450px;margin:auto;padding:10px 25px;display:flex;align-items:center;gap:10px}.brand{font-weight:800;letter-spacing:.06em;color:var(--strong);font-size:15px}.topbar .right{margin-left:auto;display:flex;gap:8px}.track{height:3px;background:var(--edge)}#progress{height:3px;background:#289d8d;width:0}
+.layout{max-width:1450px;margin:auto;display:grid;grid-template-columns:252px minmax(0,1030px);gap:32px;padding:24px 28px 75px}.sidebar{align-self:start;position:sticky;top:78px;max-height:calc(100vh - 90px);overflow:auto;font-size:14px;padding:0 14px 18px 0}.sidebar h2{font-size:12px;letter-spacing:.09em;color:var(--muted);font-weight:650;margin:0 0 12px}.sidebar a{display:block;text-decoration:none;color:var(--muted);padding:6px 9px;border-left:2px solid transparent;line-height:1.5}.sidebar a.active{color:var(--mark);border-color:var(--mark);font-weight:700;background:var(--vbg)}main{min-width:0}.hero{border-radius:20px;background:var(--paper);border:1px solid var(--edge);padding:clamp(22px,5vw,50px);box-shadow:var(--shadow);margin-bottom:26px}.eyebrow{color:var(--mark);font:700 12px/1.4 system-ui;letter-spacing:.15em}.hero h1{font-size:clamp(40px,7vw,82px);line-height:1.05;letter-spacing:-.04em;margin:18px 0 10px;color:var(--strong)}.hero .subtitle{font-size:clamp(19px,3vw,28px);font-weight:600;line-height:1.5;margin:0 0 16px}.lede{font-size:17px;color:var(--muted);max-width:780px}
+.q{color:var(--q)}.k{color:var(--k)}.v{color:var(--v)}.a{color:var(--a)}.trio,.grid2,.grid3{display:grid;gap:12px}.trio,.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{border-radius:12px;padding:15px;border:1px solid var(--edge);min-width:0}.tile.qbg{background:var(--qbg)}.tile.kbg{background:var(--kbg)}.tile.vbg{background:var(--vbg)}.tile.abg{background:var(--abg)}.tile strong{display:block;font-size:19px;margin-bottom:4px}
+section{background:var(--paper);border:1px solid var(--edge);padding:clamp(16px,3vw,32px);border-radius:14px;margin:24px 0;box-shadow:var(--shadow)}h2{font-size:clamp(23px,3vw,31px);line-height:1.35;letter-spacing:-.02em;margin:0 0 18px;color:var(--strong)}h3{font-size:20px;line-height:1.45;margin:28px 0 10px}h4{font-size:17px;margin:20px 0 8px}p{margin:10px 0 15px}ul,ol{padding-left:24px}li{margin:4px 0}.note,.important,.warning{border-left:4px solid var(--mark);padding:12px 16px;background:var(--vbg);border-radius:0 10px 10px 0;margin:16px 0}.warning{border-color:var(--k);background:var(--kbg)}.note strong,.warning strong{color:var(--strong)}.muted,figcaption{color:var(--muted);font-size:14px}.eq{background:var(--bg);border:1px solid var(--edge);border-radius:9px;padding:12px 14px;overflow:auto;text-align:center;margin:14px 0;font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-size:19px;line-height:1.7}.eq math{font-size:1.14em}.eq.left{text-align:left}.math{font-family:"Cambria Math",Georgia,serif;white-space:nowrap}.highlight{color:var(--mark);font-weight:700}.tablewrap{overflow-x:auto;margin:15px 0}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;line-height:1.5;font-size:14px}th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--edge)}th{font-size:13px;color:var(--muted);background:var(--bg)}td.num,th.num{text-align:right}.matrixbox{border:1px solid var(--edge);border-radius:10px;padding:11px;min-width:0;overflow:auto}.matrixbox h4{margin:0 0 4px;color:var(--strong)}.matrixbox .shape{font-size:12px;color:var(--muted);margin-bottom:6px}.matrixbox table{width:100%;table-layout:auto}.matrixbox td,.matrixbox th{text-align:center;padding:5px 5px;white-space:nowrap;font-size:13px}.matrixbox input{width:clamp(42px,6vw,67px);min-width:0;border:1px solid var(--edge);padding:4px 2px;border-radius:5px;background:var(--paper);text-align:center;font-variant-numeric:tabular-nums}.matrixbox input:invalid{outline:2px solid #c66}.matrixbox.q h4{color:var(--q)}.matrixbox.k h4{color:var(--k)}.matrixbox.v h4{color:var(--v)}.matrixbox.a h4{color:var(--a)}.matrixbox tr.selected td:first-child,.matrixbox tr.selected th:first-child{box-shadow:inset 3px 0 var(--mark);color:var(--mark);font-weight:800}.matrixbox td.masked{background:repeating-linear-gradient(135deg,var(--bg),var(--bg) 4px,var(--edge) 4px,var(--edge) 5px);color:var(--muted)}
+.pipeline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:16px 8px;margin:15px 0;background:var(--bg);border-radius:12px}.node{border:1px solid var(--edge);background:var(--paper);padding:10px 13px;text-align:center;border-radius:10px;font-weight:700;line-height:1.45}.node small{display:block;font-size:12px;font-weight:400;color:var(--muted)}.arrow{color:var(--muted);font-size:22px;font-weight:700}.nq{background:var(--qbg);color:var(--q)}.nk{background:var(--kbg);color:var(--k)}.nv{background:var(--vbg);color:var(--v)}.na{background:var(--abg);color:var(--a)}
+.lab{border:1px solid var(--edge);border-radius:12px;padding:clamp(12px,2vw,22px);margin:18px 0;background:var(--bg)}.lab h3{margin-top:0}.labbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.labbar label{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.labbar select{font-size:14px}.rangebox{max-width:340px;min-width:200px;flex:1}.rangebox label{display:flex;justify-content:space-between;font-size:14px}.weightrow{display:grid;grid-template-columns:70px minmax(40px,1fr) 64px;gap:10px;align-items:center;margin:7px 0;font-size:14px}.weighttrack{height:16px;border-radius:5px;background:var(--edge);overflow:hidden}.weightfill{background:#288e83;height:100%;border-radius:5px}.weightval{text-align:right;font-variant-numeric:tabular-nums}.readout{font-variant-numeric:tabular-nums;font-size:14px;line-height:1.7}#cacheControls label{display:flex;flex-direction:column;gap:3px;font-size:14px;min-width:0}#cacheControls input,#cacheControls select{width:100%;min-width:0;background:var(--paper);border:1px solid var(--edge);border-radius:7px;padding:5px 8px}.status{min-height:1.8em;font-size:13px;color:var(--muted)}.vector{font-variant-numeric:tabular-nums;color:var(--strong);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+details{border:1px solid var(--edge);border-radius:8px;padding:10px 13px;margin:9px 0}summary{cursor:pointer;font-weight:650;color:var(--strong)}pre{background:#172832;color:#eaf6f6;padding:16px;border-radius:10px;overflow:auto;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.94em}p code,li code{background:var(--bg);border-radius:4px;padding:2px 4px}.codehead{display:flex;align-items:center;justify-content:space-between}.codehead p{margin:0}.ropeview{width:100%;max-width:390px;display:block;margin:auto;background:var(--paper);border:1px solid var(--edge);border-radius:12px}.ropeview text{font:12px system-ui;fill:var(--muted)}.ropeview .axis{stroke:var(--edge);stroke-width:1.2}.ropeview .ring{stroke:var(--edge);stroke-width:1.1;fill:none}.ropeview .qline{stroke:var(--q);stroke-width:3}.ropeview .kline{stroke:var(--k);stroke-width:3}.ropeview .arc{stroke:var(--a);stroke-width:2;fill:none;stroke-dasharray:4 3}.footer{text-align:center;color:var(--muted);font-size:13px;padding:18px}
+@media(max-width:1050px){.layout{grid-template-columns:205px minmax(0,1fr);gap:16px;padding:16px}.sidebar{padding-right:5px}}@media(max-width:760px){.layout{display:block;padding:12px}.sidebar{position:static;max-height:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:5px 0 15px}.sidebar h2{grid-column:1/-1}.grid3,.trio{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.topbar{padding:8px 12px}.brand{font-size:12px}.topbar button{font-size:12px;padding:4px 8px}.hero{padding:24px}.hero h1{font-size:48px}.matrixbox input{width:55px}.matrixbox table{font-size:13px}section{padding:18px}.eq{text-align:left}}@media print{header,.sidebar,button,.labbar{display:none!important}.layout{display:block;padding:0}.hero,section{box-shadow:none;border-color:#ddd;break-inside:auto;background:#fff;color:#111}.lab,.eq,.matrixbox{break-inside:avoid}body{background:white;font-size:12px}details{break-inside:avoid}.tile{break-inside:avoid}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="topbar"><span class="brand">TRANSFORMER · ATTENTION NOTES</span><div class="right"><button id="theme" class="small" aria-label="切换颜色主题">深色模式</button><button class="small" onclick="window.print()">打印 / PDF</button></div></div><div class="track"><div id="progress"></div></div></header>
+<div class="layout"><nav class="sidebar" id="toc" aria-label="章节目录"><h2>学习路线</h2></nav><main>
+<div class="hero"><div class="eyebrow">TRANSFORMER INTERACTIVE GUIDE</div><h1><span class="q">Q</span> · <span class="k">K</span> · <span class="v">V</span></h1><p class="subtitle">注意力机制，从零到透彻理解</p><p class="lede">上一课的 RoPE 是在 Q、K 向量上做旋转。这一课回到它们的源头：Q、K、V 究竟是什么，为什么必须这样计算，模型又如何学会让注意力传递有用的信息？从每个数字开始，直到完整的 Transformer 层。</p>
+<div class="trio"><div class="tile qbg"><strong class="q">Q · Query</strong>当前位置需要怎样的信息？<br><span class="muted">发出查询，决定匹配的方向</span></div><div class="tile kbg"><strong class="k">K · Key</strong>各位置能以怎样的特征被匹配？<br><span class="muted">提供可寻址的匹配特征</span></div><div class="tile vbg"><strong class="v">V · Value</strong>被匹配后，实际传出什么信息？<br><span class="muted">提供参与加权汇总的内容</span></div></div>
+<div class="eq"><math display="block"><mrow><mi>Y</mi><mo>=</mo><mi>softmax</mi><mo>(</mo><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mi>T</mi></msup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo>+</mo><mi>M</mi><mo>)</mo><mi>V</mi></mrow></math></div>
+<p class="muted">学习约定：全部矩阵以 Token 为行，特征为列；手算示例使用 3 个教学 Token、4 维隐藏向量、2 维注意力头。数值为人工构造而非任何真实训练模型的激活值。网页、公式、图表、交互均不依赖外部脚本。</p></div>
+
+<section id="intuition"><h2>01　为什么 Transformer 需要 Q、K、V？</h2>
+<p>假设有一句话：</p><p class="important">小猫趴在窗边，因为它很困。</p>
+<p>如果模型只把每个 Token 单独处理，「它」的初始表示本身未必能说明指代谁。要生成更有上下文的表示，模型必须让不同位置之间交换信息。注意力（Attention）解决的核心问题就是：<strong>在允许访问的位置中，如何根据当前上下文选择并组合有用的信息？</strong></p>
+<p>我们可以用图书检索作类比：你输入查询词（Q），系统用书的索引字段（K）计算相关性，再根据相关性读取书的内容（V）。但 Transformer 不是实际搜索引擎，没有文字查询词、人工标签或离散的检索规则；Q、K、V 都是由神经网络产生的稠密浮点向量。</p>
+<div class="pipeline"><div class="node nq">Query<small>what to match</small></div><span class="arrow">×</span><div class="node nk">Keys<small>matching features</small></div><span class="arrow">→</span><div class="node na">Weights<small>routing proportions</small></div><span class="arrow">×</span><div class="node nv">Values<small>message vectors</small></div><span class="arrow">→</span><div class="node">Output<small>contextual message</small></div></div>
+<p>比如「它」的 Q 可能在某个头中恰好与「小猫」的 K 匹配得较好，那么「小猫」对应的 V 就较大比例地参与「它」的上下文汇总。这里说的是可能出现的行为，不是模型内部有一个专门叫“指代猫”的人工维度，也不能保证某个头一定识别语法。</p>
+<h3>关键：注意力是信息路由，也是信息聚合</h3>
+<ul><li>Q、K 决定信息路径的相对权重——谁影响当前 Token、影响多少。</li><li>V 决定沿路径传递的具体数值——影响当前 Token 的内容是什么。</li><li>每个 Token 都同时拥有自己的 Q、K、V。它既可以查询其他位置，也可以被其他位置查询，还可以向其他位置输出信息。</li></ul>
+<div class="note"><strong>一句话理解：</strong>Q 与 K 负责计算“从哪里读、读多少”，V 负责提供“读到什么”。</div>
+</section>
+
+<section id="vectors"><h2>02　Q、K、V 到底是什么数据？</h2>
+<h3>2.1 从 Token 到矩阵 X</h3>
+<p>分词器把文本变为 Token ID。为了直观，本课暂时假定「小猫」「喝」「牛奶」恰好被分为三个 Token；实际分词结果取决于 tokenizer。Embedding 查表将这些 ID 变成固定维度的向量。进入更深的层后，输入通常不再是原始 Embedding，而是前面层处理后的隐藏向量（在 pre-norm 架构里常先经过归一化）。</p>
+<div class="tablewrap"><table><thead><tr><th>Token / position</th><th class="num">x₁</th><th class="num">x₂</th><th class="num">x₃</th><th class="num">x₄</th></tr></thead><tbody><tr><td>小猫 / 0</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr><tr><td>喝 / 1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr><tr><td>牛奶 / 2</td><td class="num">0</td><td class="num">0</td><td class="num">1</td><td class="num">1</td></tr></tbody></table></div>
+<p>因此 X 是 3×4 的矩阵：3 行对应三个位置，4 列对应四个特征分量。对于某个 Token，它的向量 <span class="math">xᵢ = [xᵢ₁, xᵢ₂, xᵢ₃, xᵢ₄]</span> 是一行数字，而不是一个词本身。</p>
+<h3>2.2 为什么一个 X 要变出三个向量？</h3>
+<p>输入隐藏向量 X 是共享的内部表示。但用于“提出查询”的信息、用于“被检索”的信息、用于“真正传给别人”的信息，可以是同一表示的不同线性组合。于是为这三种角色分别学习三套线性投影参数：</p>
+<div class="eq"><span class="q">Q = XW<sub>Q</sub></span>　　<span class="k">K = XW<sub>K</sub></span>　　<span class="v">V = XW<sub>V</sub></span></div>
+<div class="pipeline"><div class="node">X<small>N × d_model</small></div><span class="arrow">→</span><div class="node nq">× W_Q<small>d_model × d_k</small></div><div class="node nk">× W_K<small>d_model × d_k</small></div><div class="node nv">× W_V<small>d_model × d_v</small></div><span class="arrow">→</span><div class="node">Q / K / V<small>three projections</small></div></div>
+<p>图中三条投影是<strong>并行</strong>的，Q 不是 K 的输入，K 也不是 V 的输入。下文省略偏置（不少现代模型的某些 QKV 投影也确实省略偏置）。如果模型使用偏置，例如 Q = XW<sub>Q</sub> + b<sub>Q</sub>，偏置向每一行广播。</p>
+<div class="tablewrap"><table><thead><tr><th>符号</th><th>形状（单头）</th><th>含义</th></tr></thead><tbody>
+<tr><td>X</td><td>N × d<sub>model</sub></td><td>本层各 Token 的输入隐藏表示</td></tr><tr><td class="q">W<sub>Q</sub></td><td>d<sub>model</sub> × d<sub>k</sub></td><td>查询投影，训练参数</td></tr><tr><td class="k">W<sub>K</sub></td><td>d<sub>model</sub> × d<sub>k</sub></td><td>键投影，训练参数</td></tr><tr><td class="v">W<sub>V</sub></td><td>d<sub>model</sub> × d<sub>v</sub></td><td>值投影，训练参数</td></tr><tr><td>Q, K</td><td>N × d<sub>k</sub></td><td>本次前向传播的激活，每行一个向量</td></tr><tr><td>V</td><td>N × d<sub>v</sub></td><td>本次前向传播的值向量</td></tr><tr><td>S, A</td><td>N × N</td><td>分数矩阵与行归一化权重矩阵</td></tr><tr><td>Y</td><td>N × d<sub>v</sub></td><td>attention head 的消息输出</td></tr>
+</tbody></table></div>
+<p>Q 与 K 必须有相同的最后一维才能点积；V 的最后一维 d<sub>v</sub> 可以不同。注意 V 的行数必须和 K 的行数相同，因为每个 key 都对应一个 value。批量维度和多头维度稍后再加入。</p>
+<div class="warning"><strong>不要混淆参数与激活：</strong>训练真正更新的是 W<sub>Q</sub>、W<sub>K</sub>、W<sub>V</sub> 等模型参数。Q、K、V 是输入经过这些参数计算出的临时张量；同一层各位置共享相同投影参数，而不同层通常有各自的参数。</div>
+</section>
+
+<section id="projection"><h2>03　用真实矩阵乘法算出 Q、K、V</h2>
+<p>沿用 X 的三行数字，设每个 Q、K、V 都只有两维。选择下面三组教学用权重，全部是 4×2 的矩阵。它们是为了便于手算特意构造的，并不是经过语言模型训练得到的参数。</p>
+<div class="grid3" id="staticW"></div>
+<p>矩阵乘法就是 X 的每一行与 W 的每一列分别点积。例如「小猫」的输入是 [1, 0, 1, 0]，W<sub>Q</sub> 第一列是 [0, 1, 0, 1]，第二列是 [1, 0, 0, 1]：</p>
+<div class="eq left">q<sub>0,1</sub> = 1×0 + 0×1 + 1×0 + 0×1 = 0<br>q<sub>0,2</sub> = 1×1 + 0×0 + 1×0 + 0×1 = 1<br><span class="q">q<sub>0</sub> = [0, 1]</span></div>
+<p>同一个「小猫」输入通过另外两组权重：</p>
+<div class="eq left"><span class="k">k<sub>0</sub></span> = [1×1+0×0+1×0+0×2, 1×0+0×1+1×0+0×1] = [1, 0]<br><span class="v">v<sub>0</sub></span> = [1×2+0×0+1×1+0×1, 1×0+0×2+1×1+0×2] = [3, 1]</div>
+<p>对另外两个位置做相同的计算，得到完整 Q、K、V 矩阵：</p>
+<div class="grid3" id="staticQKV"></div>
+<p>观察「小猫」的 q、k、v：三个向量由同一个输入产生，但数字不同。原本的四维输入经过线性变换投影到了不同的二维空间。各维度是模型计算的特征分量，而非预先规定的“词性”“名词”“食物”等显式属性。</p>
+<h3>3.1 为什么叫“线性投影”？</h3>
+<p>单个输出分量是输入各特征的加权求和。以一般形式表示：</p><div class="eq">q<sub>ij</sub> = ∑<sub>r=1</sub><sup>d<sub>model</sub></sup> x<sub>ir</sub> · w<sup>Q</sup><sub>rj</sub></div>
+<p>权重列决定从输入哪些维度提取、增强或抵消什么信息，并允许从高维变到低维。不过“投影”在这里是机器学习中的线性映射用语，不要求 W 是严格数学意义下的正交投影矩阵。Q/K/V 总体上也并非必然压缩维度：合并多个头以后，总维度通常可保持 d<sub>model</sub>。</p>
+</section>
+
+<section id="score"><h2>04　QKᵀ：注意力分数究竟是怎么来的？</h2>
+<p>对于当前查询位置 i，要确定它与每个候选位置 j 的匹配程度。最常用的方法是点积：</p>
+<div class="eq"><math display="block"><msub><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>q</mi><mi>i</mi></msub><mo>·</mo><msub><mi>k</mi><mi>j</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><msub><mi>d</mi><mi>k</mi></msub></munderover><msub><mi>q</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><msub><mi>k</mi><mrow><mi>j</mi><mi>t</mi></mrow></msub></math></div>
+<p>假设当前正在处理「牛奶」（位置 2），q<sub>2</sub> = [1, 1]。对三个 Key 计算点积：</p>
+<div class="tablewrap"><table><thead><tr><th>目标 Key</th><th>计算</th><th class="num">原始分数 r₂ⱼ</th></tr></thead><tbody><tr><td>小猫 [1,0]</td><td>1×1 + 1×0</td><td class="num">1</td></tr><tr><td>喝 [0,1]</td><td>1×0 + 1×1</td><td class="num">1</td></tr><tr><td>牛奶 [2,1]</td><td>1×2 + 1×1</td><td class="num">3</td></tr></tbody></table></div>
+<p>这种点积不仅跟方向的相似程度有关，也跟向量长度有关。几何上：</p>
+<div class="eq">q · k = ‖q‖ ‖k‖ cos α</div>
+<p>同样的夹角，长度较大的向量可能产生较大分数；点积并不是余弦相似度，因为没有除以向量长度。分数可以为负、不限于 [0,1]，也不是概率。</p>
+<h3>4.1 为什么 K 需要转置？</h3>
+<p>矩阵 Q 是 3×2，K 是 3×2。直接相乘内维度不一致。转置 K 得到 2×3：原本每一行的 Key 现在成为一列，正好让 Q 的每一行与 K 的每一个位置做点积。</p>
+<div class="pipeline"><div class="node nq">Q<small>3 × 2</small></div><span class="arrow">×</span><div class="node nk">Kᵀ<small>2 × 3</small></div><span class="arrow">→</span><div class="node na">R = QKᵀ<small>3 × 3</small></div></div>
+<div class="grid2"><div id="staticKT"></div><div id="staticR"></div></div>
+<p>第一行代表「小猫」这个 Query 对三个 Key 的匹配分数，第二行代表「喝」，第三行代表「牛奶」。这是 <strong>3 个 Query × 3 个 Key</strong>，而不是 3 个 Token × 3 个特征。</p>
+<p>若 Q、K 由 X 分别线性投影，忽略位置旋转和偏置，还可展开得到：</p>
+<div class="eq">QKᵀ = (XW<sub>Q</sub>)(XW<sub>K</sub>)ᵀ = X(W<sub>Q</sub>W<sub>K</sub>ᵀ)Xᵀ</div>
+<p>即模型学的是一种<strong>双线性匹配关系</strong>。若强制 Q=K，那么这个配对分数矩阵在未遮罩时必然对称，且属于限制较强的 Gram 矩阵。独立 W<sub>Q</sub> 和 W<sub>K</sub> 允许学习更灵活的关系：i 关心 j 的程度不必等于 j 关心 i 的程度。即使原始分数对称，后续逐行 Softmax 或因果 Mask 也可能使权重不对称。</p>
+</section>
+
+<section id="softmax"><h2>05　为什么要缩放、Mask 和 Softmax？</h2>
+<h3>5.1 为什么除以 √d<sub>k</sub>？</h3>
+<p>在一个简化的初始化分析中，假设每对 q、k 分量相互独立，均值 0、方差 1，并且各配对乘积彼此独立。那么每项乘积的方差是 1，d<sub>k</sub> 项之和的方差是 d<sub>k</sub>，标准差就是 √d<sub>k</sub>。较大的点积输入会使 Softmax 容易提前饱和，导数很小，训练更困难。</p>
+<div class="eq">S = <math><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mi>T</mi></msup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac></math></div>
+<p>缩放让典型分数的量级相对稳定。这里 d<sub>k</sub>=2，所以 √2≈1.4142，「牛奶」这一行缩放以后是 [0.7071, 0.7071, 2.1213]。真实训练后的分量不一定满足独立假设，缩放也不是保证分数落在特定区间的归一化。</p>
+<h3>5.2 为什么需要 Mask？</h3>
+<p>现代自回归语言模型在位置 i 的表示中，只允许使用 i 及之前的 Token。因为位置 i 的模型输出要用于预测位置 i+1，如果能读取未来的标准答案，训练就会发生信息泄露。这里设置因果 Mask：当列 j &gt; 行 i 时，将对应分数加上 −∞；其他位置加 0。双向编码器自注意力通常不需要因果 Mask，但仍可能需要 padding mask。</p>
+<div class="grid2"><div id="staticS"></div><div id="staticM"></div></div>
+<p>例如「喝」（位置 1）可以访问「小猫」和「喝」，但不能访问「牛奶」。然而「牛奶」（最后一个位置）可以访问全部三个位置。因果 Mask 阻止未来位置，不等于减少全部矩阵乘法的概念形状；具体高效内核可跳过不需要的计算或避免显式存储。</p>
+<h3>5.3 为什么不是直接拿分数乘 V？</h3>
+<p>原始分数可能是负数，也未归一化，不能直接解释为分配比例。逐行 Softmax 把允许的位置变为非负权重、总和为 1。它保持相对大小顺序，允许用连续可微的分布同时读取多个位置：</p>
+<div class="eq"><math display="block"><msub><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><msup><mi>e</mi><mrow><msub><mi>s</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>+</mo><msub><mi>M</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></msup><mrow><munder><mo>∑</mo><mi>l</mi></munder><msup><mi>e</mi><mrow><msub><mi>s</mi><mrow><mi>i</mi><mi>l</mi></mrow></msub><mo>+</mo><msub><mi>M</mi><mrow><mi>i</mi><mi>l</mi></mrow></msub></mrow></msup></mrow></mfrac></math></div>
+<p>每一行只在自己的所有可访问 Key 上归一化。它不在列上归一化，也不在整个矩阵一起归一化。代码一般先减去行最大值再做指数运算以避免溢出；这在数学上不会改变结果。被屏蔽项的指数视为 0。每行至少要有一个有效 Key，否则需单独定义全遮罩行为。</p>
+<div class="eq left">牛奶：分数 [0.7071, 0.7071, 2.1213]<br>减去最大值 → [−1.4142, −1.4142, 0]<br>指数 → [0.2431, 0.2431, 1]<br>除以总和 1.4862 → [0.1636, 0.1636, 0.6728]</div>
+<div class="grid2"><div id="staticMasked"></div><div id="staticA"></div></div>
+<p>到这里才得到注意力权重 A。“牛奶对自身的权重约 67.28%”仅表示该头的这次教学计算中，它自身的 V 参与汇总的系数较大；不代表模型有 67.28% 的概率输出“牛奶”，也不是因果重要性的直接证明。</p>
+<div class="lab"><h3>实验 A｜缩放如何改变 Softmax？</h3><p class="muted">固定三个原始分数 [1, 1, 3]，改变除数，观察权重如何变化。这里不改变 Q、K 或 V，只模拟 logits 的尺度变化。</p><div class="rangebox"><label for="divisor">Score divisor <b id="divisorVal"></b></label><input type="range" id="divisor" min="0.1" max="5" step="0.1" value="1.4"></div><div id="scaleBars" aria-live="polite"></div><p class="readout" id="scaleReadout"></p><p class="muted">除数越小，差异越被放大；除数越大，权重通常越接近均匀。标准注意力的除数是 √d<sub>k</sub>，不是生成文本时调节词表概率的采样温度。</p></div>
+</section>
+
+<section id="values"><h2>06　为什么在最后一定要乘 V？</h2>
+<p>QKᵀ 只能得到匹配分数，Softmax 只能得到各位置的权重。两者都没有告诉当前 Token 要收到哪些数值。V 才提供被加权的消息向量。所以注意力最后一步是矩阵乘法：</p>
+<div class="eq"><math display="block"><mi>Y</mi><mo>=</mo><mi>A</mi><mi>V</mi><mo>,</mo><mspace width="1em"/><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>v</mi><mi>j</mi></msub></math></div>
+<p>对「牛奶」的查询，注意力权重与各个 V 相乘：</p>
+<div class="eq left">y<sub>2</sub> ≈ 0.163579 × [3, 1]<br>　　+ 0.163579 × [1, 3]<br>　　+ 0.672842 × [2, 3]<br>　　= [2.0000, 2.6728]</div>
+<div class="grid2"><div id="staticTerms"></div><div id="staticY"></div></div>
+<p>输出 Y 又变成每个 Token 一个向量。它不必等于任何一个 V，因为它是多个 V 的线性组合。这个例子的第一维恰好等于 2，并不是注意力的固定性质。对标准未应用 attention dropout 的单头 Softmax 注意力而言，输出位于可访问 V 向量的凸包之内；输出投影、残差等后续操作可以超出这个限制。</p>
+<h3>6.1 为什么不直接对 K 加权？</h3>
+<p>当然可以设计受限架构让 V=K，或直接对 X 做加权。但标准注意力将匹配特征和传递内容分开，模型就能在 K 中强调“怎样被找到”、在 V 中保留“找到后应传给对方什么”。例如一本书的索引仅描述主题，可阅读的正文却远比主题丰富。两者独立不代表模型必须学会某个固定类别的语义。</p>
+<div class="note">如果只改变 V 而保持 Q、K 固定，Softmax 权重不会改变，但输出通常会改变。如果只改变 Q 或 K 而保持 V 固定，则权重可能改变，进而使输出混合方式改变。如果所有 V 都完全相同，即便权重改变，单头输出也保持相同。</div>
+<h3>6.2 A × V 的形状为何正确？</h3>
+<div class="pipeline"><div class="node na">A<small>N × N</small></div><span class="arrow">×</span><div class="node nv">V<small>N × d_v</small></div><span class="arrow">→</span><div class="node">Y<small>N × d_v</small></div></div>
+<p>A 的列按源 Token 编号排列，V 的行也按源 Token 编号排列，所以相乘相当于将每个查询位置的权重应用在同一批消息上。注意不是逐元素乘法，不是让 Q、K 和 V 三者分别相乘。</p>
+</section>
+
+<section id="workbench"><h2>07　完整交互实验：自己从 X 算到 Y</h2>
+<p>这一节是整篇教程的计算工作台。初值与上面完全相同，点击任意输入矩阵格子修改数字，下方会立即重新计算所有阶段。通过切换查询位置，可以理解矩阵的每一行究竟意味着什么。</p>
+<div class="lab" id="matrixLab"><h3>实验 B｜矩阵投影与注意力</h3>
+<div class="labbar"><button id="resetMatrices" class="primary">恢复教材数值</button><button id="changeV">仅修改 W_V</button><button id="changeQ">仅修改 W_Q</button><button id="changeK">仅修改 W_K</button></div>
+<div class="labbar"><label for="querySelect">查询位置 <select id="querySelect"><option value="0">0 · 小猫</option><option value="1">1 · 喝</option><option value="2" selected>2 · 牛奶</option></select></label><label><input type="checkbox" id="causal" checked> 因果 Mask</label><label><input type="checkbox" id="scaled" checked> 除以 √dₖ</label></div>
+<p class="muted">数值输入范围 −10 至 10，支持小数；按钮的干预均基于当前值，重复点击可反转该格符号（0 与 1 切换）。</p>
+<h4>① Input &amp; parameters</h4><div class="grid2" id="editableMatrices"></div>
+<h4>② Projected activations</h4><div class="grid3" id="dynamicQKV"></div>
+<h4>③ Scores · scaled · masked</h4><div class="grid3" id="dynamicScores"></div>
+<h4>④ Attention weights &amp; weighted messages</h4><div class="grid2"><div id="dynamicA"></div><div><p id="activeQuery" class="muted"></p><div id="dynamicBars"></div><p id="rowSum" class="readout"></p></div></div>
+<div id="dynamicDot" class="readout"></div>
+<div class="grid2"><div id="dynamicTerms"></div><div id="dynamicY"></div></div>
+<p class="readout" id="outputFormula" aria-live="polite"></p><p class="status" id="matrixStatus" aria-live="polite">准备就绪。</p>
+</div>
+<h3>请按这个顺序操作</h3>
+<ol><li>恢复初值，选择「牛奶」。注意最后一行 A 的权重约为 0.1636、0.1636、0.6728；第一、第二维输出约为 2、2.6728。</li><li>选择「喝」，对比打开和关闭因果 Mask 时的第三列。打开时「牛奶」的权重严格为 0；关闭后就可能大于 0。</li><li>恢复初值后点击“仅修改 W_V”。观察 Q、K、R、S、A 全部保持不变，而 V 和 Y 发生变化。</li><li>恢复初值后点击“仅修改 W_Q”或“仅修改 W_K”。观察 V 保持不变，而 Q 或 K 和一部分分数、权重、输出发生变化。</li><li>把 W<sub>Q</sub> 所有元素设为 0。所有原始分数就为 0；有效位置上的权重均匀。Mask 存在时，每行允许访问的数量不同，因此均匀权重也不同。</li><li>修改 X 的数字，注意这会同时改变三个投影。Q、K、V 是从同一层输入计算的，并非天然彼此独立的三个输入。</li></ol>
+</section>
+
+<section id="training"><h2>08　Q、K、V 是如何学出来的？</h2>
+<p>最容易产生的误解，是以为程序员先定义了 Q 代表语法、K 代表词性、V 代表语义。实际上通常并没有这样的监督。模型通过语言建模的损失，端到端学习所有投影权重。</p>
+<h3>8.1 从损失到参数的完整路径</h3>
+<p>以 decoder-only 自回归模型为例，给它 Token 序列 [小猫, 喝, 牛奶]。假设这些确实是三个 Token，则位置 0 的输出用于预测「喝」，位置 1 的输出用于预测「牛奶」。训练时使用下一 Token 的真实标签，经词表输出层得到 logits，然后在词表维度做 Softmax，计算交叉熵损失。</p>
+<div class="pipeline"><div class="node">Input IDs<small>Token sequence</small></div><span class="arrow">→</span><div class="node">Embedding / Layers<small>Q, K, V → attention</small></div><span class="arrow">→</span><div class="node">LM head<small>Vocabulary logits</small></div><span class="arrow">→</span><div class="node na">Cross-entropy<small>Next-token target</small></div></div>
+<p>通过输出层、FFN、残差、归一化以及注意力模块逐层反向传播。优化器根据梯度更新各层的 W<sub>Q</sub>、W<sub>K</sub>、W<sub>V</sub> 和其他参数。训练并不要求每一个注意力头具有固定的人类可解释功能。</p>
+<h3>8.2 具体看一次梯度是怎么流回 Q、K、V 的</h3>
+<p>设单头某个位置的输出 y<sub>i</sub> = ∑<sub>j</sub> a<sub>ij</sub>v<sub>j</sub>，记来自后续网络的梯度 g<sub>i</sub> = ∂L/∂y<sub>i</sub>。以下把向量点积写成“·”，视所有其他计算路径为固定，只分析这个注意力模块中的直接梯度（不含 RoPE、dropout 等额外操作）。</p>
+<div class="eq left"><b class="v">V 的梯度：</b> ∂L/∂v<sub>j</sub> = ∑<sub>i</sub> a<sub>ij</sub>g<sub>i</sub><br><b class="a">权重的梯度：</b> ∂L/∂a<sub>ij</sub> = g<sub>i</sub> · v<sub>j</sub></div>
+<p>这说明 V 路径会根据有多少查询位置使用它以及那些位置的误差信号受到更新。例如某个 V 暂时未被允许访问，那么它从对应的查询行不会获得梯度贡献。</p>
+<p>设 b<sub>ij</sub> = ∂L/∂a<sub>ij</sub>。Softmax 的导数（对允许的位置）为 ∂a<sub>il</sub>/∂s<sub>ij</sub> = a<sub>il</sub>(δ<sub>lj</sub> − a<sub>ij</sub>)，其中 δ 为相同索引时等于 1、否则等于 0 的指示量。于是：</p>
+<div class="eq left">δ<sub>ij</sub> = ∂L/∂s<sub>ij</sub> = a<sub>ij</sub>(b<sub>ij</sub> − ∑<sub>l</sub> a<sub>il</sub>b<sub>il</sub>)<br><span class="muted">对于固定遮罩的禁止位置，δ<sub>ij</sub> = 0。</span></div>
+<p>分数由 s<sub>ij</sub> = q<sub>i</sub>·k<sub>j</sub>/√d<sub>k</sub> 产生，继续把梯度传回 Q 与 K：</p>
+<div class="eq left"><span class="q">∂L/∂q<sub>i</sub></span> = ∑<sub>j</sub> δ<sub>ij</sub>k<sub>j</sub> / √d<sub>k</sub><br><span class="k">∂L/∂k<sub>j</sub></span> = ∑<sub>i</sub> δ<sub>ij</sub>q<sub>i</sub> / √d<sub>k</sub></div>
+<p>如果用 G<sub>Q</sub>、G<sub>K</sub>、G<sub>V</sub> 表示三个激活矩阵的梯度，则由 Q=XW<sub>Q</sub> 等关系可得：</p>
+<div class="eq left">∂L/∂W<sub>Q</sub> = XᵀG<sub>Q</sub><br>∂L/∂W<sub>K</sub> = XᵀG<sub>K</sub><br>∂L/∂W<sub>V</sub> = XᵀG<sub>V</sub><br>∂L/∂X = G<sub>Q</sub>W<sub>Q</sub>ᵀ + G<sub>K</sub>W<sub>K</sub>ᵀ + G<sub>V</sub>W<sub>V</sub>ᵀ</div>
+<p>最后一个式子只写本模块的直接梯度；若 X 同时走残差等别的路径，还要加上那些路径的贡献。以最简单的梯度下降为例，W<sub>Q</sub> ← W<sub>Q</sub> − η·∂L/∂W<sub>Q</sub>，其余同理。实际大模型训练通常用 AdamW 等优化器并配合许多其他工程策略。</p>
+<h3>8.3 交互训练：让一个 Query 学会读取所需 Value</h3>
+<p>为了看清梯度的作用，构造一个极小任务。只训练一个标量 q，固定两组 K=[1,−1] 与 V=[1,0]。分数为 [q,−q]，输出 y=softmax([q,−q]) 的第一项（因为第二个 V=0）。想让 y 接近 1，以损失 L=½(y−1)² 为例。</p>
+<div class="eq left">a₁ = 1/(1+e<sup>−2q</sup>)，a₂ = 1−a₁，y = a₁<br>∂L/∂q = (y−1) × 2a₁(1−a₁)</div>
+<div class="lab"><h3>实验 C｜梯度下降学习路由</h3><div class="labbar"><button id="trainStep" class="primary">训练 1 步</button><button id="trainTen">训练 10 步</button><button id="trainReset">重置</button></div><div class="rangebox"><label for="lr">Learning rate <b id="lrVal"></b></label><input id="lr" type="range" min="0.01" max="2" value="0.5" step="0.01"></div><div class="grid2"><div><div id="trainBars"></div><p id="trainInfo" class="readout"></p></div><div><svg id="trainChart" role="img" aria-label="Loss versus training step" viewBox="0 0 330 185" style="background:var(--paper);border:1px solid var(--edge);border-radius:10px;width:100%;display:block"><path d="M 43 18 V 145 H 318" stroke="var(--muted)" fill="none"/><text x="10" y="17" fill="var(--muted)" font-size="11">Loss</text><text x="170" y="179" fill="var(--muted)" font-size="11">Training step</text><text x="7" y="27" fill="var(--muted)" font-size="10">0.125</text><text x="28" y="146" fill="var(--muted)" font-size="10">0</text><text id="trainChartEnd" x="314" y="160" text-anchor="end" fill="var(--muted)" font-size="10">0</text><path id="lossLine" fill="none" stroke="#288e83" stroke-width="2.5" stroke-linejoin="round"/><circle id="lossDot" r="3.5" fill="#288e83"/></svg></div></div><p class="muted">这个实验直接优化 q，等价于 x=1、q=xw 且只训练一个标量投影参数 w 的特例。它不是语言模型的真实训练日志，损失也不是词表交叉熵；目的是验证学习匹配权重的数学机制。</p></div>
+<p>训练使一些查询与有用的 Key 更匹配，从而更高效地读取所需的 Value。真实网络中千千万万个投影分量共同通过同一训练目标协作，而上述小例子只揭示其中一部分机制。</p>
+</section>
+
+<section id="rope"><h2>09　RoPE 与 Q、K、V 的关系</h2>
+<p>上一课讲到，RoPE 不只是给 Embedding 加一个位置向量。标准 RoPE 先得到 Q、K，再根据各自 Token 的位置旋转其中的二维分量对；V 通常不参与这种旋转。每一层、每个注意力头使用自己的投影结果，位置旋转按相应设计施加在 Q、K 上。</p>
+<div class="pipeline"><div class="node nq">Q<small>content projection</small></div><span class="arrow">→</span><div class="node nq">RoPE(Q)<small>position m</small></div><span class="arrow">×</span><div class="node nk">RoPE(K)ᵀ<small>position n</small></div><span class="arrow">→</span><div class="node na">Softmax<small>routing</small></div><span class="arrow">×</span><div class="node nv">V<small>usually not rotated</small></div></div>
+<p>为避免行向量和列向量混淆，这里把单个二维 q、k 临时视为列向量。位置 m 和 n 分别转动 mθ、nθ，而旋转矩阵正交。利用 R(mθ)ᵀR(nθ)=R((n−m)θ)，得到：</p>
+<div class="eq"><math display="block"><msup><mrow><mo>(</mo><msub><mi>R</mi><mi>m</mi></msub><mi>q</mi><mo>)</mo></mrow><mi>T</mi></msup><mo>(</mo><msub><mi>R</mi><mi>n</mi></msub><mi>k</mi><mo>)</mo><mo>=</mo><msup><mi>q</mi><mi>T</mi></msup><msub><mi>R</mi><mrow><mi>n</mi><mo>−</mo><mi>m</mi></mrow></msub><mi>k</mi></math></div>
+<p>如果两支箭头一起旋转相同角度，原有的相对夹角不变。在原始 Q、K 固定的前提下，点积自然依赖相对位置差 n−m，而不需要程序另算一个位置差再加到每个分数。实际 RoPE 对不同二维分量对使用多种频率，对应的 Q 和 K 对共享同一组频率；下面用单一频率 θ=30° 简化演示。</p>
+<div class="lab"><h3>实验 D｜独立拖动 Q、K 的位置</h3><div class="grid2"><svg class="ropeview" viewBox="0 0 300 270" role="img" aria-label="Rotated query and key vectors">
+<defs><marker id="arrowQ" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6Z" fill="var(--q)"/></marker><marker id="arrowK" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6Z" fill="var(--k)"/></marker></defs><circle class="ring" cx="150" cy="133" r="91"/><path class="axis" d="M 26 133 H 274 M 150 12 V 247"/><text x="270" y="147">x</text><text x="155" y="16">y</text><path id="ropeArc" class="arc"/><line id="qArrow" class="qline" x1="150" y1="133" marker-end="url(#arrowQ)"/><line id="kArrow" class="kline" x1="150" y1="133" marker-end="url(#arrowK)"/><circle cx="150" cy="133" r="3" fill="var(--muted)"/><text x="14" y="261" style="fill:var(--q);font-weight:700">— Q</text><text x="66" y="261" style="fill:var(--k);font-weight:700">— K</text></svg><div>
+<div class="rangebox"><label for="ropeM"><span class="q">Query position m</span><b id="ropeMVal">3</b></label><input type="range" id="ropeM" min="0" max="11" value="3" step="1"></div>
+<div class="rangebox"><label for="ropeN"><span class="k">Key position n</span><b id="ropeNVal">1</b></label><input type="range" id="ropeN" min="0" max="11" value="1" step="1"></div>
+<div class="labbar"><button id="ropeMove" class="small">两者都 +1</button><button id="ropeReset" class="small">复位</button></div><p class="readout" id="ropeReadout" aria-live="polite"></p></div></div></div>
+<p>这里令未旋转的 q=k=(1,0)，当 m=3、n=1 时，旋转后 Q=(0,1)，K≈(0.866,0.5)，点积为 0.5。同时移动两个位置，点积不变。请注意<strong>这不等于真实模型平移任意文本时 Q、K 或最终输出必然不变</strong>：它们在不同上下文里可能变化，还可能受到其他位置相关机制影响。RoPE 也不保证无限长上下文，不等于给模型提供一个可直接读取的距离整数。</p>
+<p>为什么标准 RoPE 不旋转 V？因为它的主要设计目的是改变 Q 与 K 的匹配方式，把相对位置信息融入路由权重；被汇总的消息仍是 W<sub>V</sub> 提取的 V。这绝不意味着 V 没有任何位置信息，因为 V 来自已经上下文化的隐藏表示，也存在其他架构变体。</p>
+</section>
+
+<section id="heads"><h2>10　多头注意力：为什么不只有一组 QKV？</h2>
+<p>如果一个头只有一张注意力矩阵，同一查询的不同输出维度在汇总时都共享这一张权重。一个头可能需要同时关注主语、宾语、远程依赖和局部模式，这些希望读取的位置未必相同。多头注意力让不同头拥有各自的投影和注意力权重，从不同子空间并行汇总消息。</p>
+<p>假设 d<sub>model</sub>=8，头数 H=2，每头 d<sub>k</sub>=d<sub>v</sub>=4，输入 N=3。每个头的 W<sub>Q</sub>、W<sub>K</sub>、W<sub>V</sub> 都为 8×4，Q、K、V 都是 3×4。两个头各自做注意力，得到 Y₁、Y₂ 两个 3×4 矩阵。</p>
+<div class="grid2"><div class="tile qbg"><strong class="q">Head 1 · Input X</strong><div class="node">Q₁ K₁ V₁<small>3 × 4 each</small></div><div style="text-align:center" class="arrow">↓</div><div class="node na">A₁<small>3 × 3</small></div><div style="text-align:center" class="arrow">↓</div><div class="node nv">Y₁<small>3 × 4</small></div></div><div class="tile kbg"><strong class="k">Head 2 · Input X</strong><div class="node">Q₂ K₂ V₂<small>3 × 4 each</small></div><div style="text-align:center" class="arrow">↓</div><div class="node na">A₂<small>3 × 3</small></div><div style="text-align:center" class="arrow">↓</div><div class="node nv">Y₂<small>3 × 4</small></div></div></div>
+<div class="pipeline"><div class="node">Concat [Y₁ | Y₂]<small>3 × 8</small></div><span class="arrow">×</span><div class="node">W_O<small>8 × 8</small></div><span class="arrow">→</span><div class="node na">Z<small>3 × 8</small></div></div>
+<p>输出投影 W<sub>O</sub> 将各头的特征再混合成模型的隐藏维度。若这一层的注意力输入是 pre-norm 的 Norm(H)，则 attention 分支输出 Z 通常经过残差加回原始 H，而不是加回归一化后的输入。之后还有 FFN 等模块。</p>
+<h3>10.1 实现中的 QKV 张量是什么形状？</h3>
+<p>例如 batch 大小 B=2，序列长度 N=5，模型维度 512，8 个头，每头维度 64。标准 MHA 往往用三个大矩阵 W<sub>Q</sub> 等（或融合成一个大投影），先投影成 [2,5,512]，再 reshape + transpose 为 [B,H,N,D]。</p>
+<div class="tablewrap"><table><thead><tr><th>步骤</th><th>张量形状</th><th>含义</th></tr></thead><tbody><tr><td>X</td><td>[2, 5, 512]</td><td>2 个样本，5 个位置，512 特征</td></tr><tr><td>Q, K, V（分头后）</td><td>[2, 8, 5, 64]</td><td>每个样本各有 8 组向量</td></tr><tr><td>K 转置最后两维</td><td>[2, 8, 64, 5]</td><td>保留 batch、head 维度</td></tr><tr><td>QKᵀ</td><td>[2, 8, 5, 5]</td><td>8 张逐位置匹配矩阵</td></tr><tr><td>Softmax</td><td>[2, 8, 5, 5]</td><td>在最后一维 Key 上归一化</td></tr><tr><td>AV</td><td>[2, 8, 5, 64]</td><td>各头的输出</td></tr><tr><td>Concat 后</td><td>[2, 5, 512]</td><td>合并头维和特征维</td></tr><tr><td>W_O 后</td><td>[2, 5, 512]</td><td>输出投影后可与残差相加</td></tr></tbody></table></div>
+<p>不同头并非将输入 X 的原始特征硬切成几段然后分别处理。通常每个头的投影都能读取 X 的全部 d<sub>model</sub> 个输入分量；实现上是把投影结果切分成头。多头可学习不同的注意力模式，但不能简单地给某一固定头贴上“主谓关系头”这样的普遍标签。</p>
+</section>
+
+<section id="cross"><h2>11　Self-Attention 与 Cross-Attention</h2>
+<div class="tablewrap"><table><thead><tr><th>类型</th><th>Q 的来源</th><th>K、V 的来源</th><th>典型用途</th></tr></thead><tbody><tr><td>双向 Self-Attention</td><td>同一序列 X</td><td>同一序列 X</td><td>编码器获得双向上下文</td></tr><tr><td>Causal Self-Attention</td><td>同一序列 X</td><td>同一序列 X</td><td>仅访问当前位置及过去，自回归生成</td></tr><tr><td>Cross-Attention</td><td>查询序列 X</td><td>另一记忆序列 C</td><td>编码器-解码器、跨模态信息读取</td></tr></tbody></table></div>
+<p>例如翻译模型中，解码端正在生成中文，Q 来自解码端的隐藏表示，K 和 V 来自英文编码器的输出。目标序列长度 N<sub>q</sub> 与源序列长度 N<sub>kv</sub> 可以不同。</p>
+<div class="eq">Q = XW<sub>Q</sub>，K = CW<sub>K</sub>，V = CW<sub>V</sub></div>
+<div class="pipeline"><div class="node nq">Q<small>Nq × dk</small></div><span class="arrow">×</span><div class="node nk">Kᵀ<small>dk × Nkv</small></div><span class="arrow">→</span><div class="node na">A<small>Nq × Nkv</small></div><span class="arrow">×</span><div class="node nv">V<small>Nkv × dv</small></div><span class="arrow">→</span><div class="node">Y<small>Nq × dv</small></div></div>
+<p>重点是 Q 决定输出的位置数量，K 和 V 必须在源位置上对齐，Q 与 K 特征维度一致。从查询序列的角度，注意力是在另一序列中进行内容依赖的、可微的读操作。</p>
+</section>
+
+<section id="cache"><h2>12　为什么有 KV Cache，而通常没有 Q Cache？</h2>
+<p>结合自回归生成，当模型已经处理过固定的前缀「小猫 喝」，并接收到下一个 Token「牛奶」时，新位置要访问前缀中每一个可访问的 K、V。前缀的 K、V 如果已经在各层计算并保存，那么不必在每次新增 Token 时重复生成这些旧激活。</p>
+<div class="pipeline"><div class="node nk">K₀, K₁<small>cached keys</small></div><div class="node nv">V₀, V₁<small>cached values</small></div><span class="arrow">+</span><div class="node">K₂, V₂<small>append new token</small></div><span class="arrow">→</span><div class="node nq">Q₂<small>query all accessible KV</small></div></div>
+<p>在标准因果自注意力的增量解码中，固定前缀内每个旧位置的隐藏表示不依赖新位置（假设固定模型、位置规则及确定性正常推理设置），因此它们的 K、V 可以复用。旧的 Query 已经完成各自位置的读取，新一轮只需要新的 Query。所以缓存的主要对象是每一层的历史 K、V（采用 RoPE 的常见实现缓存应用了位置旋转的 K，具体实现也可不同）。</p>
+<div class="warning">KV Cache 是运行时激活缓存，不是把每个词的通用 K、V 保存到知识库。同一个词在不同上下文、不同层和不同位置中，K、V 都可能不同。缓存会消耗显存或内存，而且缓存并不消除新 Query 与所有可访问历史 Key 的匹配计算。</div>
+<h3>12.1 MHA、MQA 与 GQA</h3>
+<p>标准 Multi-Head Attention（MHA）通常每个查询头有自己的 K/V 头。Multi-Query Attention（MQA）让全部查询头共享一对 K/V 头；Grouped-Query Attention（GQA）将多个查询头分组，每组共享一对 K/V 头。查询头数不变，仍分别计算各自的注意力权重和输出。</p>
+<div class="grid3"><div class="tile"><strong>MHA</strong><p class="muted">4 Q heads · 4 KV heads</p><div class="node nq">Q₁ → KV₁<br>Q₂ → KV₂<br>Q₃ → KV₃<br>Q₄ → KV₄</div></div><div class="tile"><strong>GQA</strong><p class="muted">4 Q heads · 2 KV heads</p><div class="node nv">Q₁, Q₂ → KV₁<br>Q₃, Q₄ → KV₂</div></div><div class="tile"><strong>MQA</strong><p class="muted">4 Q heads · 1 KV head</p><div class="node nk">Q₁, Q₂, Q₃, Q₄<br>→ KV₁</div></div></div>
+<p>若每层每个 KV 头的 d<sub>k</sub>=d<sub>v</sub>=D，缓存的理想数据大小（忽略布局、量化元数据、页块和其他开销）是：</p>
+<div class="eq">bytes = B × L × N × H<sub>kv</sub> × 2 × D × bytes_per_element</div>
+<p>B 是 batch，L 是层数，N 是缓存 Token 数，H<sub>kv</sub> 是 KV 头数。举例：B=1、L=32、N=4096、H<sub>kv</sub>=8、D=128、FP16 每元素 2 字节，缓存理想大小为 536,870,912 字节，即 512 MiB。若同样配置改为 32 个 KV 头则为 2 GiB。</p>
+<div class="lab"><h3>实验 E｜KV Cache 大小计算器</h3><div class="grid3" id="cacheControls">
+<label>Batch size B <input id="cb" type="number" min="1" max="128" value="1"></label><label>Layers L <input id="cl" type="number" min="1" max="256" value="32"></label><label>Context N <input id="cn" type="number" min="1" max="2000000" value="4096"></label><label>Query heads H <input id="cq" type="number" min="1" max="256" value="32"></label><label>KV heads H<sub>kv</sub> <input id="ch" type="number" min="1" max="256" value="8"></label><label>Head dimension D <input id="cd" type="number" min="1" max="2048" value="128"></label><label>Bytes per element <select id="cs"><option value="2">2 (FP16/BF16)</option><option value="4">4 (FP32)</option><option value="1">1 (8-bit ideal)</option></select></label></div><div class="eq" id="cacheResult" aria-live="polite"></div><p class="muted">标准等分 GQA 要求 H 为 H<sub>kv</sub> 的整数倍。如采用不同维度、缓存精度或特殊注意力架构，公式需要调整。计算仅表示理想 K/V 数据本身，不是总显存。</p></div>
+</section>
+
+<section id="block"><h2>13　QKV 在整个 Transformer 里的位置</h2>
+<p>以采用 pre-norm 的 decoder-only Transformer 层为例。这里 H 表示进入这一层的残差流；下面只画核心结构，省略 dropout、偏置和不同模型的细节。</p>
+<div style="max-width:580px;margin:20px auto;text-align:center">
+<div class="node">H<small>Incoming residual stream · N × d_model</small></div><div class="arrow">↓</div><div class="node">Norm(H)</div><div class="arrow">↓</div><div class="trio"><div class="node nq">W_Q → Q</div><div class="node nk">W_K → K</div><div class="node nv">W_V → V</div></div><div class="arrow">↓</div><div class="node na">RoPE (if used) → QKᵀ → scale → mask → Softmax → AV<small>Per-head attention</small></div><div class="arrow">↓</div><div class="node">Concat heads → W_O</div><div class="arrow">↓</div><div class="node nv">H′ = H + attention output<small>Residual connection from H</small></div><div class="arrow">↓</div><div class="node">Norm(H′) → FFN<small>Position-wise transformation</small></div><div class="arrow">↓</div><div class="node nv">H″ = H′ + FFN output<small>Residual connection from H′</small></div><div class="arrow">↓</div><div class="node">Next Transformer layer</div>
+</div>
+<p>Attention 主要用于位置之间的信息混合，FFN 在每个位置内独立非线性地变换特征。两者结合并重复多层，Token 的隐藏表示就会逐步上下文化。最终通过归一化（若使用）和语言模型输出头，把最后一层表示投影到词表维度。推理时取最后一个有效位置上的词表分布，根据采样或其他解码策略生成新的 Token。</p>
+<div class="note"><strong>很容易混淆的两个 Softmax：</strong>注意力 Softmax 在 Key 位置维度上，决定信息汇总比例；输出头的 Softmax 在词表维度上，决定下一个 Token 的概率。它们完全不是同一张矩阵。</div>
+<p>整个 Transformer 中每层会重新计算 QKV（增量生成时复用对应层已缓存的历史 KV）。因此第一层和第三十层的「小猫」即使 Token ID 相同，也不会拥有相同的 QKV。即使某层注意力较少关注某个 Token，其信息也可能通过其他头、残差或前面层传播过来，所以注意力权重并非模型完整的解释。</p>
+</section>
+
+<section id="code"><h2>14　从公式到 Python 实现</h2>
+<p>先使用 NumPy 复现全文的手算例子。它没有跳过任何一步，矩阵方向与正文一致，输出结果可以直接对照。需要安装 NumPy；本 HTML 本身不需要 Python。</p>
+<div class="codehead"><p><strong>NumPy · 单头注意力</strong></p><button class="small copy" data-copy="numpyCode">复制代码</button></div>
+<pre><code id="numpyCode">import numpy as np
+
+X = np.array([[1, 0, 1, 0],
+              [0, 1, 1, 0],
+              [0, 0, 1, 1]], dtype=float)
+Wq = np.array([[0, 1], [1, 0], [0, 0], [1, 1]])
+Wk = np.array([[1, 0], [0, 1], [0, 0], [2, 1]])
+Wv = np.array([[2, 0], [0, 2], [1, 1], [1, 2]])
+
+Q, K, V = X @ Wq, X @ Wk, X @ Wv
+R = Q @ K.T
+S = R / np.sqrt(Q.shape[-1])
+
+# 行是 query，列是 key；屏蔽未来位置
+N = len(X)
+mask = np.triu(np.ones((N, N), dtype=bool), k=1)
+S_masked = np.where(mask, -np.inf, S)
+
+# 在 key 维度做数值稳定的 Softmax
+E = np.exp(S_masked - S_masked.max(axis=-1, keepdims=True))
+A = E / E.sum(axis=-1, keepdims=True)
+
+Y = A @ V
+
+for name, matrix in [("Q", Q), ("K", K), ("V", V),
+                     ("R", R), ("S_masked", S_masked),
+                     ("A", A), ("Y", Y)]:
+    print(name, np.round(matrix, 6), sep="\n")
+
+assert np.allclose(A.sum(axis=-1), 1)
+assert np.all(A[mask] == 0)
+assert np.allclose(Y[-1], [2, 2.6728418])</code></pre>
+<h3>14.1 PyTorch · 多头因果自注意力（不含 RoPE）</h3>
+<p>使用真正可训练的参数，从输入张量出发实现多头注意力。PyTorch 的 <code>nn.Linear(in_features, out_features)</code> 存储权重为 [out_features,in_features] 并在计算时转置，这与本文把权重写作 [in_features,out_features] 的数学约定等价。以下用一个融合 QKV 投影，等价于三组独立投影拼接，并省略偏置、dropout、RoPE、残差、缓存及完整的语言模型损失。</p>
+<div class="codehead"><p><strong>PyTorch · Multi-head causal self-attention</strong></p><button class="small copy" data-copy="torchCode">复制代码</button></div>
+<pre><code id="torchCode">import math
+import torch
+from torch import nn
+
+class CausalSelfAttention(nn.Module):
+    def __init__(self, d_model=512, n_heads=8):
+        super().__init__()
+        assert d_model % n_heads == 0
+        self.h = n_heads
+        self.d = d_model // n_heads
+        self.qkv = nn.Linear(d_model, 3 * d_model, bias=False)
+        self.out = nn.Linear(d_model, d_model, bias=False)
+
+    def forward(self, x):
+        B, N, C = x.shape
+
+        # [B,N,3*C] → 三个 [B,N,C]
+        q, k, v = self.qkv(x).chunk(3, dim=-1)
+
+        # [B,N,C] → [B,H,N,D]
+        def split_heads(t):
+            return t.reshape(B, N, self.h, self.d).transpose(1, 2)
+        q, k, v = map(split_heads, (q, k, v))
+
+        # 如果要用标准 RoPE，在这里旋转 q 和 k
+        # q, k = apply_rope(q, k, position_ids)
+        scores = (q @ k.transpose(-2, -1)) / math.sqrt(self.d)
+
+        # [N,N] 广播到 [B,H,N,N]
+        blocked = torch.ones(N, N, device=x.device,
+                             dtype=torch.bool).triu(1)
+        scores = scores.masked_fill(blocked, float("-inf"))
+        # 用 FP32 做 softmax 后转换回 v 的精度
+        a = torch.softmax(scores.float(), dim=-1).to(v.dtype)
+        y = a @ v  # [B,H,N,D]
+
+        # 合并 heads：回到 [B,N,C]
+        y = y.transpose(1, 2).contiguous().reshape(B, N, C)
+        return self.out(y), a
+
+torch.manual_seed(0)
+attn = CausalSelfAttention(512, 8)
+x = torch.randn(2, 5, 512)
+y, a = attn(x)
+print(y.shape)  # torch.Size([2, 5, 512])
+print(a.shape)  # torch.Size([2, 8, 5, 5])
+assert torch.allclose(a.sum(-1), torch.ones_like(a.sum(-1)))
+assert torch.all(a[..., torch.triu(torch.ones(5, 5,
+                     dtype=torch.bool), diagonal=1)] == 0)
+
+# 教学用可微目标：检验梯度能回到投影参数
+target = torch.zeros_like(y)
+loss = (y - target).square().mean()
+loss.backward()
+print(attn.qkv.weight.grad.norm())
+opt = torch.optim.AdamW(attn.parameters(), lr=1e-3)
+opt.step()
+opt.zero_grad()</code></pre>
+<p>这里只为了展示内部实现和训练的梯度路径，并不是完整可训练的语言模型。真实大模型还涉及模型级归一化、RoPE 或其他位置机制、FFN、词表输出层、损失、混合精度、并行训练等。高效的注意力内核也可能不显式构造完整 S/A 矩阵，而是计算数学上等价的注意力输出（浮点数结果可能略有差异）。</p>
+</section>
+
+<section id="faq"><h2>15　容易混淆的十个问题</h2>
+<details><summary>Q1：Query 是一个自然语言描述吗？</summary><p>不是。它是隐藏向量通过可学习参数得到的一串数值。所谓“它想找主语”是人类理解某些匹配模式的类比，不是模型内部存储了这句自然语言。</p></details>
+<details><summary>Q2：Key 与 Value 是字典中的键值对吗？</summary><p>可以类比，但不是严格的一一离散字符串检索。一个 Query 可以对所有允许位置的 K 计算连续分数，用 Softmax 同时读取多个 V。不同位置的 K 甚至可以完全相同。</p></details>
+<details><summary>Q3：为什么同一个 Token 要有不同 Q、K、V？</summary><p>同一个位置作为查询者、匹配目标和消息提供者时扮演不同角色。独立投影能灵活选择适用于这些角色的线性特征，并由任务损失共同学习。</p></details>
+<details><summary>Q4：如果只保留 Q、K 会怎样？</summary><p>只能知道各位置之间的匹配分数或权重，还缺少要聚合、传递的消息表示。可以另行设计用原始 X 或 K 作为消息的机制，但标准注意力明确使用 V 来承担这个角色。</p></details>
+<details><summary>Q5：训练时是直接优化 Q、K、V 吗？</summary><p>通常不是。它们是每批输入的中间激活，梯度会通过它们传到投影参数和更早的层。实验 C 直接训练一个标量 q 是为了展示特殊情形，在真实模型中通常更新 W 矩阵。</p></details>
+<details><summary>Q6：点积越大就一定更符合人类语言意义吗？</summary><p>不一定。它是模型任务相关的匹配分数，既取决于方向也取决于长度，受上下文、头、层及位置机制等因素影响。不能直接当成通用语义相似度。</p></details>
+<details><summary>Q7：Softmax 分数最大的 Token 就是模型最终输出的 Token 吗？</summary><p>不是。注意力权重是序列位置间的信息汇总比例；最终预测需要完整网络与词表输出头。网络中有多个头、多个层，信息还经残差和 FFN 混合。</p></details>
+<details><summary>Q8：为什么 QKᵀ 不是 KQᵀ？</summary><p>公式约定输出的每一行对应当前 Query，列对应 Key。交换乘法得到转置形状或反向查询语义。如果另换数据布局可以用转置写法，但要始终保持在 Key 维做归一化，并让 V 与 Key 的位置对齐。</p></details>
+<details><summary>Q9：是不是所有 Token、所有层的 QKV 永远都不同？</summary><p>不保证。不同 Token 或上下文可能碰巧得到相同向量；一般而言隐藏表示和投影参数会随位置、序列、层及模型而变化。推理时同一个固定前缀的 K/V 可被缓存复用。</p></details>
+<details><summary>Q10：模型可以仅凭 QK 点积就恢复两 Token 的实际距离吗？</summary><p>不能这样保证。标准 RoPE 使固定原始 q、k 时的匹配分数具有相对位置依赖，但还受原始向量、方向、长度、频率等因素影响。一个点积分数通常不能唯一反推出距离。</p></details>
+</section>
+
+<section id="quiz"><h2>16　自测：能否从头解释 QKV？</h2>
+<p>先自己回答，再展开答案。能把这几题讲给别人听，基本上就掌握了本课主线。</p>
+<details><summary>1. X 形状为 7×256，W_Q 为 256×32，则 Q、QKᵀ 分别是什么形状？</summary><p>Q 为 7×32。如果自注意力中的 K 也是 7×32，则 Kᵀ 为 32×7，QKᵀ 为 7×7。7×7 的行是 Query 位置，列是 Key 位置。</p></details>
+<details><summary>2. q=[2,1]，k=[1,−1]，原始分数和缩放分数是多少？</summary><p>点积 2×1+1×(−1)=1。dₖ=2，缩放后 1/√2≈0.7071。</p></details>
+<details><summary>3. 所有 Q 都是 0 时，因果注意力的第 3 个位置（从 1 开始）如何分配权重？</summary><p>对前三个允许的位置，分数都为 0，Softmax 为 [1/3,1/3,1/3]；后面所有位置因 Mask 权重为 0。</p></details>
+<details><summary>4. A 的一行为 [0.2,0.3,0.5]，V 的三行为 [1,0]、[0,1]、[2,2]，输出是多少？</summary><p>0.2×[1,0]+0.3×[0,1]+0.5×[2,2]=[1.2,1.3]。</p></details>
+<details><summary>5. 固定 Q、K，改变 V 后，A 会变化吗？</summary><p>不会，标准注意力的 A 由 Q、K、Mask 和相应位置/尺度机制计算。V 只通过后续 AV 影响这次的输出。在完整网络里，它可能间接影响之后层的 QKV。</p></details>
+<details><summary>6. 为什么普通自回归推理缓存旧 K/V，而不是旧 Q？</summary><p>未来新 Query 要与旧 K 匹配，并读取旧 V；旧 Q 已在旧位置完成了自己的查询，通常不被后续位置用作匹配目标。</p></details>
+<details><summary>7. 如果 K 和 Q 的头维分别是 32 和 64，能直接做标准点积注意力吗？</summary><p>不能，二者点积要求相同维度。可通过额外投影得到一致维度。V 的特征维却不必与 Q/K 相同，只要求其源位置数与 K 一致。</p></details>
+<details><summary>8. 为什么 Q 和 K 旋转相同的位置增量后，在原始向量固定时点积保持不变？</summary><p>因为两支向量旋转相同角度不会改变长度及相对夹角，也可用 R_mᵀR_n=R_(n−m) 推导。m、n 同时加相同值不会改变 n−m。</p></details>
+<details><summary>9. 在同一个注意力头里，若所有合法 V 相等，改变 Q 有什么效果？</summary><p>可能改变 A，但只要行权重和仍为 1、没有 dropout 等改变归一化，输出仍等于那个共同的 V。</p></details>
+<div class="important"><strong>最终记住一条完整的因果链：</strong><br>隐藏向量 X → 三组可学习投影 → Q/K 的内容（及位置）匹配 → 缩放与遮罩 → 逐行 Softmax → 按权重读取并汇总 V → 各头拼接与输出投影 → 残差与后续网络 → 预测损失 → 反向传播更新投影参数。</div>
+</section>
+
+<section id="sources"><h2>参考资料与阅读说明</h2>
+<p>全文采用一套统一的教学数值、原创示例和推导。公式基于标准缩放点积注意力，现代相关变体单独标出；具体模型的配置、偏置、归一化和位置编码并不完全相同。交互组件使用本地 JavaScript，公式使用 HTML/MathML，无需联网。外部文献链接仅供延伸阅读。</p>
+<ol><li><a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Vaswani et al., Attention Is All You Need (2017)</a> — 缩放点积注意力、多头注意力、Self/Cross-Attention、因果 Mask。</li><li><a href="https://arxiv.org/abs/2104.09864" target="_blank" rel="noopener">Su et al., RoFormer: Enhanced Transformer with Rotary Position Embedding (2021)</a> — RoPE 的相对位置机制。</li><li><a href="https://arxiv.org/abs/2305.13245" target="_blank" rel="noopener">Ainslie et al., GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints (2023)</a> — 分组查询注意力及 KV 头共享。</li></ol>
+</section>
+<div class="footer">Transformer Attention Notes · Q / K / V</div>
+</main></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const TOK=['小猫','喝','牛奶'];
+const BASE={X:[[1,0,1,0],[0,1,1,0],[0,0,1,1]],Wq:[[0,1],[1,0],[0,0],[1,1]],Wk:[[1,0],[0,1],[0,0],[2,1]],Wv:[[2,0],[0,2],[1,1],[1,2]]};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const trans=m=>m[0].map((_,j)=>m.map(row=>row[j]));
+const dot=(a,b)=>a.reduce((sum,x,i)=>sum+x*b[i],0);
+const mul=(a,b)=>{const bt=trans(b);return a.map(r=>bt.map(c=>dot(r,c)))};
+const softmax=r=>{const max=Math.max(...r),e=r.map(v=>Math.exp(v-max)),s=e.reduce((a,b)=>a+b,0);return e.map(v=>v/s)};
+const fmt=(n,d=4)=>n===-Infinity?'−∞':(Math.abs(n)<10**(-d)/2?'0':Number(n.toFixed(d)).toString());
+function compute(p,causal=true,scale=true){
+  const Q=mul(p.X,p.Wq),K=mul(p.X,p.Wk),V=mul(p.X,p.Wv),R=mul(Q,trans(K));
+  const S=R.map(r=>r.map(v=>v/(scale?Math.sqrt(Q[0].length):1)));
+  const M=S.map((r,i)=>r.map((_,j)=>causal&&j>i?-Infinity:0));
+  const Z=S.map((r,i)=>r.map((v,j)=>v+M[i][j])),A=Z.map(softmax),Y=mul(A,V);
+  return {Q,K,V,R,S,M,Z,A,Y};
+}
+function matrixHTML(title,m,opts={}){
+  const {kind='',rows=null,cols=null,selected=-1,heat=false,masked=null}=opts;
+  let h='<div class="matrixbox '+kind+'"><h4>'+title+'</h4><div class="shape">'+m.length+' × '+m[0].length+'</div><table><thead><tr><th scope="col">'+(rows?'':'#')+'</th>';
+  h+=m[0].map((_,j)=>'<th scope="col">'+(cols?cols[j]:j+1)+'</th>').join('')+'</tr></thead><tbody>';
+  m.forEach((r,i)=>{h+='<tr class="'+(selected===i?'selected':'')+'"><th scope="row">'+(rows?rows[i]:i+1)+'</th>';
+    r.forEach((n,j)=>{const illegal=n===-Infinity||(masked&&masked[i][j]===-Infinity);
+      let style=heat&&!illegal?'style="background:rgba(26,146,129,'+(n>=0?0.06+Math.min(1,n)*0.35:0.06)+')"':'';
+      h+='<td '+style+' class="'+(illegal?'masked':'')+'">'+fmt(n)+'</td>';});h+='</tr>';});return h+'</tbody></table></div>';
+}
+const set=(id,html)=>{$(id).innerHTML=html};
+const kvOpts={rows:TOK};
+const st=compute(BASE);
+set('staticW',matrixHTML('W_Q',BASE.Wq,{kind:'q'})+matrixHTML('W_K',BASE.Wk,{kind:'k'})+matrixHTML('W_V',BASE.Wv,{kind:'v'}));
+set('staticQKV',matrixHTML('Q',st.Q,{...kvOpts,kind:'q'})+matrixHTML('K',st.K,{...kvOpts,kind:'k'})+matrixHTML('V',st.V,{...kvOpts,kind:'v'}));
+set('staticKT',matrixHTML('Kᵀ',trans(st.K),{kind:'k',cols:TOK}));
+set('staticR',matrixHTML('R = QKᵀ',st.R,{kind:'a',rows:TOK,cols:TOK}));
+set('staticS',matrixHTML('S = R / √2',st.S,{rows:TOK,cols:TOK}));
+set('staticM',matrixHTML('M · Causal mask',st.M,{rows:TOK,cols:TOK}));
+set('staticMasked',matrixHTML('S + M',st.Z,{rows:TOK,cols:TOK}));
+set('staticA',matrixHTML('A · Attention weights',st.A,{kind:'a',rows:TOK,cols:TOK,heat:true,masked:st.M}));
+const terms=(A,V,i)=>A[i].map((a,j)=>V[j].map(v=>v*a));
+set('staticTerms',matrixHTML('a₂ⱼ × vⱼ',terms(st.A,st.V,2),{rows:TOK,kind:'v'}));
+set('staticY',matrixHTML('Y = AV',st.Y,{rows:TOK,kind:'v',selected:2}));
+function bars(vals,labels){return vals.map((v,i)=>'<div class="weightrow"><span>'+labels[i]+'</span><div class="weighttrack" aria-hidden="true"><div class="weightfill" style="width:'+100*v+'%"></div></div><span class="weightval">'+(100*v).toFixed(2)+'%</span></div>').join('')}
+function drawScale(){let d=+$('divisor').value; $('divisorVal').textContent=d.toFixed(1);const s=[1,1,3].map(x=>x/d),a=softmax(s);set('scaleBars',bars(a,TOK));$('scaleReadout').textContent='Scaled scores: ['+s.map(x=>fmt(x)).join(', ')+'] · Row sum: '+fmt(a.reduce((x,y)=>x+y,0));}
+$('divisor').addEventListener('input',drawScale);drawScale();
+let p=clone(BASE);
+function drawEditable(){
+ let h='';
+ for(const name of ['X','Wq','Wk','Wv']){
+ const m=p[name],title={X:'X',Wq:'W_Q',Wk:'W_K',Wv:'W_V'}[name],kind={X:'',Wq:'q',Wk:'k',Wv:'v'}[name];
+ h+='<div class="matrixbox '+kind+'"><h4>'+title+'</h4><div class="shape">'+m.length+' × '+m[0].length+'</div><table><thead><tr><th>#</th>'+m[0].map((_,j)=>'<th>'+ (j+1)+'</th>').join('')+'</tr></thead><tbody>';
+ m.forEach((row,i)=>{h+='<tr><th>'+(name==='X'?TOK[i]:i+1)+'</th>'+row.map((v,j)=>'<td><input type="number" min="-10" max="10" step="any" value="'+v+'" data-name="'+name+'" data-i="'+i+'" data-j="'+j+'" aria-label="'+title+' row '+(i+1)+' column '+(j+1)+'"></td>').join('')+'</tr>'});h+='</tbody></table></div>';
+ }
+ set('editableMatrices',h);
+}
+function drawMatrix(){
+ const i=+$('querySelect').value, m=compute(p,$('causal').checked,$('scaled').checked);
+ set('dynamicQKV',matrixHTML('Q = XW_Q',m.Q,{kind:'q',rows:TOK,selected:i})+matrixHTML('K = XW_K',m.K,{kind:'k',rows:TOK})+matrixHTML('V = XW_V',m.V,{kind:'v',rows:TOK}));
+ const opts={rows:TOK,cols:TOK,selected:i};set('dynamicScores',matrixHTML('R · Raw scores',m.R,opts)+matrixHTML('S · Scaled',m.S,opts)+matrixHTML('S + M',m.Z,opts));
+ set('dynamicA',matrixHTML('A · Attention weights',m.A,{...opts,kind:'a',heat:true,masked:m.M}));
+ $('activeQuery').textContent='Query: '+TOK[i]+' (position '+i+')';set('dynamicBars',bars(m.A[i],TOK));$('rowSum').textContent='Row sum = '+fmt(m.A[i].reduce((a,b)=>a+b,0),6);
+ const q=m.Q[i];let detail='<h4>逐项点积（未缩放）</h4>';m.K.forEach((k,j)=>detail+='<div><span class="q">q'+i+'</span> · <span class="k">k'+j+'</span> = '+q.map((x,t)=>'('+fmt(x)+'×'+fmt(k[t])+')').join(' + ')+' = <b>'+fmt(m.R[i][j])+'</b>'+(m.M[i][j]===-Infinity?'（Mask）':'')+'</div>');set('dynamicDot',detail);
+ set('dynamicTerms',matrixHTML('aᵢⱼ × vⱼ · Contributions',terms(m.A,m.V,i),{rows:TOK,kind:'v'}));set('dynamicY',matrixHTML('Y = AV',m.Y,{rows:TOK,kind:'v',selected:i}));$('outputFormula').textContent='y'+i+' ≈ '+m.V.map((v,j)=>fmt(m.A[i][j])+' × ['+v.map(x=>fmt(x)).join(', ')+']').join(' + ')+' = ['+m.Y[i].map(x=>fmt(x)).join(', ')+']（显示值四舍五入）';
+}
+function status(msg){$('matrixStatus').textContent=msg;}
+$('editableMatrices').addEventListener('input',e=>{let t=e.target;if(!t.dataset.name)return;let value=t.valueAsNumber;if(!Number.isFinite(value)||value<-10||value>10){status('请输入 −10 到 10 范围内的有效数字；保留上一个有效值。');return}p[t.dataset.name][+t.dataset.i][+t.dataset.j]=value;drawMatrix();status('已重新计算全部矩阵。')});
+$('editableMatrices').addEventListener('change',e=>{let t=e.target;if(t.dataset.name&&(!t.validity.valid||t.value==='')){t.value=p[t.dataset.name][+t.dataset.i][+t.dataset.j];status('无效输入已恢复成上一个有效值。')}});
+['querySelect','causal','scaled'].forEach(id=>$(id).addEventListener('change',()=>{drawMatrix();status('显示已更新。')}));
+$('resetMatrices').addEventListener('click',()=>{p=clone(BASE);$('querySelect').value='2';$('causal').checked=true;$('scaled').checked=true;drawEditable();drawMatrix();status('已恢复教材初值。')});
+for(const [id,name] of [['changeV','Wv'],['changeQ','Wq'],['changeK','Wk']])$(id).addEventListener('click',()=>{const r=name==='Wq'?1:0;p[name][r][0]=p[name][r][0]===0?1:-p[name][r][0];drawEditable();drawMatrix();status('只修改了 '+name+'['+(r+1)+',1]，请对比其他矩阵。')});
+drawEditable();drawMatrix();
+let tq=0,history=[0.125];
+function trainingState(){const a=1/(1+Math.exp(-2*tq));return {a,loss:.5*(a-1)**2,grad:(a-1)*2*a*(1-a)}}
+function drawTrain(){const s=trainingState();$('lrVal').textContent=(+$('lr').value).toFixed(2);set('trainBars',bars([s.a,1-s.a],['Key A','Key B']));set('trainInfo','Step: '+(history.length-1)+'<br>q = '+fmt(tq,6)+'<br>Output y = '+fmt(s.a,6)+'<br>Loss = '+fmt(s.loss,8)+'<br>∂L/∂q = '+fmt(s.grad,8));const den=Math.max(1,history.length-1);const pts=history.map((l,i)=>[43+275*i/den,145-127*l/.125]);$('lossLine').setAttribute('d',pts.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join(' '));const last=pts.at(-1);$('lossDot').setAttribute('cx',last[0]);$('lossDot').setAttribute('cy',last[1]);$('trainChartEnd').textContent=history.length-1;}
+function train(n){for(let i=0;i<n;i++){tq-=+$('lr').value*trainingState().grad;history.push(trainingState().loss)}drawTrain()}
+$('lr').addEventListener('input',drawTrain);$('trainStep').addEventListener('click',()=>train(1));$('trainTen').addEventListener('click',()=>train(10));$('trainReset').addEventListener('click',()=>{tq=0;history=[.125];drawTrain()});drawTrain();
+function drawRope(){const m=+$('ropeM').value,n=+$('ropeN').value;const t=Math.PI/6,qa=m*t,ka=n*t;const q=[Math.cos(qa),Math.sin(qa)],k=[Math.cos(ka),Math.sin(ka)];for(const [id,v] of [['qArrow',q],['kArrow',k]]){$(id).setAttribute('x2',150+91*v[0]);$(id).setAttribute('y2',133-91*v[1])}
+ let diff=((ka-qa+Math.PI*3)%(Math.PI*2))-Math.PI;let u=[150+40*Math.cos(qa),133-40*Math.sin(qa)],v=[150+40*Math.cos(qa+diff),133-40*Math.sin(qa+diff)];$('ropeArc').setAttribute('d',Math.abs(diff)<1e-8?'':'M'+u.join(' ')+' A40 40 0 0 '+(diff<0?1:0)+' '+v.join(' '));
+ $('ropeMVal').textContent=m;$('ropeNVal').textContent=n;set('ropeReadout','Q = ['+q.map(x=>fmt(x)).join(', ')+']<br>K = ['+k.map(x=>fmt(x)).join(', ')+']<br>n − m = '+(n-m)+'<br>Relative phase = '+(n-m)*30+'°<br><b>Dot product = '+fmt(dot(q,k),6)+'</b>');$('ropeMove').disabled=m===11||n===11}
+$('ropeM').addEventListener('input',drawRope);$('ropeN').addEventListener('input',drawRope);$('ropeMove').addEventListener('click',()=>{if(+$('ropeM').value<11&&+$('ropeN').value<11){$('ropeM').value=+$('ropeM').value+1;$('ropeN').value=+$('ropeN').value+1;drawRope()}});$('ropeReset').addEventListener('click',()=>{$('ropeM').value=3;$('ropeN').value=1;drawRope()});drawRope();
+function drawCache(){const ids=['cb','cl','cn','cq','ch','cd'],inputs=ids.map(id=>$(id));if(inputs.some(i=>!i.validity.valid||!Number.isInteger(i.valueAsNumber))){$('cacheResult').textContent='请输入范围内的正整数。';return}const[b,l,n,q,h,d]=inputs.map(i=>i.valueAsNumber);if(h>q||q%h!==0){$('cacheResult').textContent='KV 头数必须不超过查询头数，并能整除查询头数。';return}const bytes=b*l*n*h*2*d*+$('cs').value;const sameMHA=bytes*q/h;set('cacheResult',fmt(bytes/2**20,3)+' MiB = '+fmt(bytes/2**30,4)+' GiB<br><span class="muted">'+bytes.toLocaleString('en-US')+' bytes · '+fmt(bytes/sameMHA*100,2)+'% of MHA KV data</span>');}
+$('cacheControls').addEventListener('input',drawCache);$('cacheControls').addEventListener('change',drawCache);drawCache();
+const sections=[...document.querySelectorAll('main section')];for(const s of sections){const a=document.createElement('a');a.href='#'+s.id;a.textContent=s.querySelector('h2').textContent;$('toc').append(a)}
+const links=[...$('toc').querySelectorAll('a')];function scrollUpdate(){const total=document.documentElement.scrollHeight-window.innerHeight;$('progress').style.width=(total>0?Math.min(100,100*window.scrollY/total):0)+'%';let ix=-1;sections.forEach((s,i)=>{if(s.getBoundingClientRect().top<130)ix=i});links.forEach((a,i)=>a.classList.toggle('active',i===ix));}window.addEventListener('scroll',scrollUpdate,{passive:true});window.addEventListener('resize',scrollUpdate);scrollUpdate();
+let dark=false;try{dark=localStorage.getItem('qkv-theme')==='dark'}catch(e){}function theme(){document.documentElement.dataset.theme=dark?'dark':'light';$('theme').textContent=dark?'浅色模式':'深色模式';try{localStorage.setItem('qkv-theme',dark?'dark':'light')}catch(e){}}
+$('theme').addEventListener('click',()=>{dark=!dark;theme()});theme();
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{const t=$(b.dataset.copy).textContent;try{if(!navigator.clipboard)throw Error();await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok){b.textContent='请手动选择代码复制';return}}b.textContent='已复制';setTimeout(()=>b.textContent='复制代码',1400)}));
+</script></body></html>

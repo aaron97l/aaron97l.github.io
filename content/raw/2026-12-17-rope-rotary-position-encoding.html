@@ -1,0 +1,515 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RoPE 旋转位置编码 · 完整教程</title>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]},svg:{fontCache:'global'}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+:root{color-scheme:light;--bg:#f8fafc;--paper:#fff;--ink:#172536;--muted:#52667a;--line:#dbe3ec;--accent:#146b83}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.9 system-ui,-apple-system,"Microsoft YaHei",sans-serif}body.dark{color-scheme:dark;--bg:#101923;--paper:#182532;--ink:#e4edf5;--muted:#afc0cf;--line:#344657;--accent:#80d6e6}header{background:var(--paper);border-bottom:1px solid var(--line);padding:22px max(24px,calc((100vw - 1180px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px}header strong{font-size:22px}button{font:inherit;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 14px;cursor:pointer}button:hover{border-color:var(--accent)}.layout{max-width:1180px;margin:auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;padding:30px 20px}nav{position:sticky;top:20px;align-self:start;max-height:90vh;overflow:auto}nav a{display:block;font-size:13px;color:var(--muted);text-decoration:none;padding:7px 0}nav a:hover{color:var(--accent)}article{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:36px 42px;min-width:0}h1{font-size:26px;margin:45px 0 20px;border-bottom:1px solid var(--line);padding-bottom:12px;scroll-margin-top:20px}h2{font-size:21px;margin-top:30px}h3{font-size:18px}p{margin:14px 0}a{color:var(--accent)}blockquote{border-left:3px solid var(--accent);margin:20px 0;padding:3px 18px;background:var(--bg)}table{border-collapse:collapse;width:100%;font-size:15px;margin:20px 0}th,td{padding:9px 12px;border-bottom:1px solid var(--line)}th{background:var(--bg)}.demo{padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--bg);margin:24px 0}.controls{display:grid;grid-template-columns:1fr 1fr;gap:20px}.controls input{width:100%;accent-color:var(--accent)}.demo svg,.flow{display:block;width:100%;max-width:620px;margin:auto}.legend,.result{text-align:center}.result{padding:12px;font-variant-numeric:tabular-nums;font-weight:600}mjx-container[display=true]{overflow-x:auto;overflow-y:hidden;padding:8px 0}footer{text-align:center;color:var(--muted);padding:20px;font-size:13px}@media(max-width:800px){.layout{display:block;padding:12px}nav{position:static;margin-bottom:16px}article{padding:22px 18px}h1{font-size:22px}.controls{grid-template-columns:1fr}header{padding:14px}}@media print{nav,header button,.demo button,.controls{display:none}.layout{display:block}article{border:0;padding:0}body{background:white;color:black}}
+</style></head><body><header><div><small>TRANSFORMER · POSITION ENCODING</small><br><strong>RoPE 旋转位置编码</strong></div><div><button onclick="document.body.classList.toggle('dark')">深浅色</button> <button onclick="window.print()">打印</button></div></header><div class="layout"><nav><strong>章节目录</strong><a href="#s1">一、Q、K 的分量到底是什么？</a><a href="#s2">二、RoPE 是如何旋转向量的？</a><a href="#s3">三、为什么两个向量的点积能够包含相对位置？</a><a href="#s4">四、用具体数字完整计算一次</a><a href="#s5">五、严格推导为什么会出现 \(n-m\)</a><a href="#s6">六、回到你最开始看到的矩阵公式</a><a href="#s7">七、为什么实际 RoPE 要使用多组不同的旋转频率？</a><a href="#s8">八、模型真的知道两个 Token 相隔几个位置吗？</a><a href="#s9">九、总结整个 RoPE 的计算过程</a></nav><article><p>理解 RoPE 的关键，是先理解两个数学概念：</p>
+<ul>
+<li><strong>向量的分量可以组成二维平面上的坐标。</strong></li>
+<li><strong>两个向量的点积与它们之间的夹角有关。</strong></li>
+</ul>
+<p>RoPE 巧妙地利用了这两个性质，让 Transformer 在计算注意力的时候，同时考虑 Token 的内容和相对位置。</p>
+<p>我们从最基础的计算开始，一步一步推导。</p>
+<h1 id="s1">一、Q、K 的分量到底是什么？</h1>
+<p>还记得前面讲过的 Q、K、V 吗？</p>
+<p>假设输入的句子是：</p>
+<blockquote>
+<p>我 喜 欢 苹 果</p>
+</blockquote>
+<p>为了方便理解，假设每个 Token 的 Embedding 维度为 4，并且只有一个注意力头，Q、K 的维度也是 4。</p>
+<p>经过矩阵计算：</p>
+<p>$$Q=XW_Q$$</p>
+<p>$$K=XW_K$$</p>
+<p>我们可能得到下面这样的结果。这里的数字是为了讲解而假设的。</p>
+<h3>Q 矩阵（Query）</h3>
+<table>
+<thead>
+<tr>
+  <th>Token</th>
+  <th style="text-align:right">第1维</th>
+  <th style="text-align:right">第2维</th>
+  <th style="text-align:right">第3维</th>
+  <th style="text-align:right">第4维</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>我</td>
+  <td style="text-align:right">0.2</td>
+  <td style="text-align:right">0.8</td>
+  <td style="text-align:right">0.5</td>
+  <td style="text-align:right">0.3</td>
+</tr>
+<tr>
+  <td>喜</td>
+  <td style="text-align:right">0.7</td>
+  <td style="text-align:right">0.1</td>
+  <td style="text-align:right">0.4</td>
+  <td style="text-align:right">0.9</td>
+</tr>
+<tr>
+  <td>欢</td>
+  <td style="text-align:right">0.3</td>
+  <td style="text-align:right">0.6</td>
+  <td style="text-align:right">0.2</td>
+  <td style="text-align:right">0.5</td>
+</tr>
+<tr>
+  <td>苹</td>
+  <td style="text-align:right">0.8</td>
+  <td style="text-align:right">0.6</td>
+  <td style="text-align:right">0.3</td>
+  <td style="text-align:right">0.4</td>
+</tr>
+<tr>
+  <td>果</td>
+  <td style="text-align:right">0.1</td>
+  <td style="text-align:right">0.9</td>
+  <td style="text-align:right">0.7</td>
+  <td style="text-align:right">0.2</td>
+</tr>
+</tbody>
+</table>
+<h3>K 矩阵（Key）</h3>
+<table>
+<thead>
+<tr>
+  <th>Token</th>
+  <th style="text-align:right">第1维</th>
+  <th style="text-align:right">第2维</th>
+  <th style="text-align:right">第3维</th>
+  <th style="text-align:right">第4维</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>我</td>
+  <td style="text-align:right">0.3</td>
+  <td style="text-align:right">0.5</td>
+  <td style="text-align:right">0.7</td>
+  <td style="text-align:right">0.1</td>
+</tr>
+<tr>
+  <td>喜</td>
+  <td style="text-align:right">0.4</td>
+  <td style="text-align:right">0.8</td>
+  <td style="text-align:right">0.2</td>
+  <td style="text-align:right">0.6</td>
+</tr>
+<tr>
+  <td>欢</td>
+  <td style="text-align:right">0.2</td>
+  <td style="text-align:right">0.7</td>
+  <td style="text-align:right">0.5</td>
+  <td style="text-align:right">0.3</td>
+</tr>
+<tr>
+  <td>苹</td>
+  <td style="text-align:right">0.6</td>
+  <td style="text-align:right">0.4</td>
+  <td style="text-align:right">0.8</td>
+  <td style="text-align:right">0.2</td>
+</tr>
+<tr>
+  <td>果</td>
+  <td style="text-align:right">0.9</td>
+  <td style="text-align:right">0.1</td>
+  <td style="text-align:right">0.3</td>
+  <td style="text-align:right">0.5</td>
+</tr>
+</tbody>
+</table>
+<p>单独取出「苹」这个 Token 的 Q 向量：</p>
+<p>$$q=[0.8,\ 0.6,\ 0.3,\ 0.4]$$</p>
+<p>其中：</p>
+<ul>
+<li>0.8 是第一个分量。</li>
+<li>0.6 是第二个分量。</li>
+<li>0.3 是第三个分量。</li>
+<li>0.4 是第四个分量。</li>
+</ul>
+<p><strong>所谓分量，就是向量中每一个维度上的数值。</strong></p>
+<p>这些数值由模型计算得到，每个维度通常没有人工规定的、独立明确的语义。</p>
+<h2>1.1 什么叫二维分量对？</h2>
+<p>RoPE 可以将这个四维向量每两个分量分为一组。</p>
+<p>$$q=[\underbrace{0.8,\ 0.6}_{第一组},\underbrace{0.3,\ 0.4}_{第二组}]$$</p>
+<p>于是得到了两个二维向量：</p>
+<p>$$q^{(1)}=(0.8,0.6)$$</p>
+<p>$$q^{(2)}=(0.3,0.4)$$</p>
+<p>每一个二维向量都可以看成平面坐标系中，从原点指向某个坐标的箭头。</p>
+<p>而箭头是可以旋转的。</p>
+<p>这就是 RoPE 的基础。</p>
+<p>假设一个注意力头的全部维度都参与旋转，那么：</p>
+<table>
+<thead>
+<tr>
+  <th style="text-align:right">Q、K 向量维度</th>
+  <th style="text-align:right">二维分量对数量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right">4</td>
+  <td style="text-align:right">2</td>
+</tr>
+<tr>
+  <td style="text-align:right">8</td>
+  <td style="text-align:right">4</td>
+</tr>
+<tr>
+  <td style="text-align:right">64</td>
+  <td style="text-align:right">32</td>
+</tr>
+<tr>
+  <td style="text-align:right">128</td>
+  <td style="text-align:right">64</td>
+</tr>
+<tr>
+  <td style="text-align:right">256</td>
+  <td style="text-align:right">128</td>
+</tr>
+</tbody>
+</table>
+<p>需要注意，<strong>Q 在自己的向量内部进行配对，K 也在自己的向量内部进行配对。</strong> 并不是从 Q 中取一个数字，再从 K 中取一个数字组成一对。</p>
+<h1 id="s2">二、RoPE 是如何旋转向量的？</h1>
+<p>我们先暂时忘记 Transformer，回到高中数学。</p>
+<p>假设有一个二维向量：</p>
+<p>$$q=(1,0)$$</p>
+<p>它指向 X 轴正方向。</p>
+<p>当我们将它逆时针旋转不同角度时，会得到：</p>
+<table>
+<thead>
+<tr>
+  <th style="text-align:right">旋转角度</th>
+  <th>旋转后的向量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right">0°</td>
+  <td>(1, 0)</td>
+</tr>
+<tr>
+  <td style="text-align:right">30°</td>
+  <td>(0.866, 0.5)</td>
+</tr>
+<tr>
+  <td style="text-align:right">60°</td>
+  <td>(0.5, 0.866)</td>
+</tr>
+<tr>
+  <td style="text-align:right">90°</td>
+  <td>(0, 1)</td>
+</tr>
+<tr>
+  <td style="text-align:right">180°</td>
+  <td>(−1, 0)</td>
+</tr>
+</tbody>
+</table>
+<p>可以发现，旋转之后，向量的数值发生了变化，但长度保持不变。</p>
+<p>数学上，二维向量旋转可以通过旋转矩阵实现：</p>
+<p>$$R(\theta)=\begin{bmatrix}\cos\theta&amp;-\sin\theta\\\sin\theta&amp;\cos\theta\end{bmatrix}$$</p>
+<p>假设原始向量为：</p>
+<p>$$q=\begin{bmatrix}x\\y\end{bmatrix}$$</p>
+<p>旋转后的向量就是：</p>
+<p>$$q&#x27;=R(\theta)q$$</p>
+<p>将矩阵乘法展开：</p>
+<p>$$\begin{bmatrix}x&#x27;\\y&#x27;\end{bmatrix}=\begin{bmatrix}x\cos\theta-y\sin\theta\\x\sin\theta+y\cos\theta\end{bmatrix}$$</p>
+<p>这就是 RoPE 最基础的数学运算。</p>
+<h2>2.1 如何让旋转包含位置信息？</h2>
+<p>RoPE 做了一个非常巧妙的设计。</p>
+<p><strong>让旋转角度由 Token 所处的位置决定。</strong></p>
+<p>假设为了方便计算，我们规定每前进一个 Token，就旋转 30°。</p>
+<p>那么：</p>
+<p>$$旋转角度=Token位置\times30^\circ$$</p>
+<table>
+<thead>
+<tr>
+  <th>Token</th>
+  <th style="text-align:right">位置（从0开始）</th>
+  <th style="text-align:right">旋转角度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>我</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">0°</td>
+</tr>
+<tr>
+  <td>喜</td>
+  <td style="text-align:right">1</td>
+  <td style="text-align:right">30°</td>
+</tr>
+<tr>
+  <td>欢</td>
+  <td style="text-align:right">2</td>
+  <td style="text-align:right">60°</td>
+</tr>
+<tr>
+  <td>苹</td>
+  <td style="text-align:right">3</td>
+  <td style="text-align:right">90°</td>
+</tr>
+<tr>
+  <td>果</td>
+  <td style="text-align:right">4</td>
+  <td style="text-align:right">120°</td>
+</tr>
+</tbody>
+</table>
+<p>即使两个 Token 原来的向量完全一样，由于它们所处的位置不同，经过 RoPE 旋转之后，也可能得到不同的向量。</p>
+<p>到这里，我们解决了如何把<strong>绝对位置</strong>编码进向量的问题。</p>
+<p>但是，相对位置是怎么产生的呢？</p>
+<h1 id="s3">三、为什么两个向量的点积能够包含相对位置？</h1>
+<p>这是整个 RoPE 最核心的地方。</p>
+<h2>3.1 首先回顾点积的几何意义</h2>
+<p>我们之前学习点积的时候，一般使用下面的计算方式：</p>
+<p>$$q\cdot k=q_1k_1+q_2k_2$$</p>
+<p>但是点积还有另外一种完全等价的计算方式：</p>
+<p>$$\boxed{q\cdot k=\|q\|\|k\|\cos\alpha}$$</p>
+<p>其中：</p>
+<ul>
+<li>\(\|q\|\) 表示 Q 向量的长度。</li>
+<li>\(\|k\|\) 表示 K 向量的长度。</li>
+<li>\(\alpha\) 表示两个向量之间的夹角。</li>
+</ul>
+<p>如果两个向量的长度都是 1，那么：</p>
+<p>$$q\cdot k=\cos\alpha$$</p>
+<table>
+<thead>
+<tr>
+  <th style="text-align:right">两个向量的夹角</th>
+  <th style="text-align:right">点积</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right">0°</td>
+  <td style="text-align:right">1</td>
+</tr>
+<tr>
+  <td style="text-align:right">30°</td>
+  <td style="text-align:right">0.866</td>
+</tr>
+<tr>
+  <td style="text-align:right">60°</td>
+  <td style="text-align:right">0.5</td>
+</tr>
+<tr>
+  <td style="text-align:right">90°</td>
+  <td style="text-align:right">0</td>
+</tr>
+<tr>
+  <td style="text-align:right">120°</td>
+  <td style="text-align:right">−0.5</td>
+</tr>
+<tr>
+  <td style="text-align:right">180°</td>
+  <td style="text-align:right">−1</td>
+</tr>
+</tbody>
+</table>
+<p>这里最重要的性质是：</p>
+<p><strong>当两个向量的长度保持不变时，点积只取决于两个向量之间的夹角。</strong></p>
+<p>如果把两支箭头一起旋转相同的角度，它们之间的夹角不会发生变化，点积也不会发生变化。</p>
+<h2>3.2 亲自操作一下</h2>
+<p>下面假设原始 Q、K 都是 \((1,0)\)，每个 Token 位置对应 30° 的旋转。</p>
+<p>分别拖动 Q、K 的位置，然后点击「两者都 +1」，观察夹角和点积的变化。</p>
+<section class="demo"><h3>RoPE · Interactive rotation</h3>
+<div class="controls"><label>Q position m: <output id="mv">3</output><input id="m" type="range" min="0" max="24" value="3"></label><label>K position n: <output id="nv">1</output><input id="n" type="range" min="0" max="24" value="1"></label></div>
+<svg viewBox="0 0 440 300" role="img" aria-label="Q and K rotation vectors">
+<defs><marker id="aq" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6Z" fill="#2563eb"/></marker><marker id="ak" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6Z" fill="#d97706"/></marker></defs>
+<circle cx="220" cy="150" r="108" fill="none" stroke="#94a3b8" stroke-dasharray="4 4"/><path d="M65 150H375 M220 15V285" stroke="#94a3b8"/><text x="380" y="145" fill="currentColor">x</text><text x="230" y="20" fill="currentColor">y</text><path id="arc" fill="none" stroke="#0d9488" stroke-width="3"/><line id="q" x1="220" y1="150" stroke="#2563eb" stroke-width="4" marker-end="url(#aq)"/><line id="k" x1="220" y1="150" stroke="#d97706" stroke-width="4" marker-end="url(#ak)"/><circle cx="220" cy="150" r="4" fill="currentColor"/>
+</svg><div class="legend"><span style="color:#2563eb">● Q</span>　<span style="color:#d97706">● K</span></div><div id="result" class="result" aria-live="polite"></div><button id="both">两者都 +1</button> <button id="reset">重置</button></section>
+<p>你会发现，单独改变一个 Token 的位置，点积会发生变化。而同时移动两个 Token 相同的位置，虽然两支箭头都旋转了，但点积保持不变。</p>
+<p><strong>这就是相对位置编码的直观原理。</strong></p>
+<h1 id="s4">四、用具体数字完整计算一次</h1>
+<p>假设现在要计算「苹」对「喜」的注意力分数。</p>
+<p>为了排除内容差异的影响，我们先假设它们原始的 Q、K 恰好相同。</p>
+<p>$$q=(1,0)$$</p>
+<p>$$k=(1,0)$$</p>
+<p>仍然规定每个位置旋转 30°。</p>
+<h2>4.1 不使用 RoPE</h2>
+<p>直接计算点积：</p>
+<p>$$q\cdot k=1\times1+0\times0=1$$</p>
+<p>此时计算结果中没有显式引入位置信息。</p>
+<h2>4.2 使用 RoPE</h2>
+<p>「苹」位于位置 \(m=3\)。</p>
+<p>因此 Q 需要旋转：</p>
+<p>$$3\times30^\circ=90^\circ$$</p>
+<p>得到：</p>
+<p>$$q&#x27;=(0,1)$$</p>
+<p>「喜」位于位置 \(n=1\)。</p>
+<p>因此 K 需要旋转：</p>
+<p>$$1\times30^\circ=30^\circ$$</p>
+<p>得到：</p>
+<p>$$k&#x27;=(0.866,0.5)$$</p>
+<p>现在重新计算点积：</p>
+<p>$$\begin{aligned}q&#x27;\cdot k&#x27;&amp;=0\times0.866+1\times0.5\\&amp;=0.5\end{aligned}$$</p>
+<p>为什么结果恰好是 0.5？</p>
+<p>因为两个向量的夹角是：</p>
+<p>$$90^\circ-30^\circ=60^\circ$$</p>
+<p>而：</p>
+<p>$$\cos60^\circ=0.5$$</p>
+<p>再进一步观察这个夹角：</p>
+<p>$$60^\circ=(3-1)\times30^\circ$$</p>
+<p>注意这里出现了什么？</p>
+<p>$$\boxed{3-1=2}$$</p>
+<p>这恰好就是两个 Token 相隔的位置数量。</p>
+<h2>4.3 将两个 Token 同时向后移动</h2>
+<p>现在假设两个 Token 的原始 Q、K 数值保持不变，但是位置同时向后移动 2 个。</p>
+<p>Q 从位置 3 移动到位置 5，K 从位置 1 移动到位置 3。</p>
+<p>此时：</p>
+<p>$$Q旋转角度=5\times30^\circ=150^\circ$$</p>
+<p>$$K旋转角度=3\times30^\circ=90^\circ$$</p>
+<p>两个向量的夹角：</p>
+<p>$$150^\circ-90^\circ=60^\circ$$</p>
+<p>所以点积仍然等于：</p>
+<p>$$\cos60^\circ=0.5$$</p>
+<p>虽然绝对位置发生了变化，但是相对位置没有改变，因此在原始 Q、K 固定的情况下，计算结果也没有改变。</p>
+<h1 id="s5">五、严格推导为什么会出现 \(n-m\)</h1>
+<p>前面为了方便理解，我们假设 Q、K 原来的方向相同。</p>
+<p>但是在真实的 Transformer 中，Q、K 几乎肯定会有不同的方向和长度。</p>
+<p>我们现在推导一般情况。</p>
+<p>假设：</p>
+<ul>
+<li>Q 原来的方向角是 \(\alpha\)。</li>
+<li>K 原来的方向角是 \(\beta\)。</li>
+<li>每个位置对应的旋转角度是 \(\theta\)。</li>
+<li>Q 所在 Token 的位置是 \(m\)。</li>
+<li>K 所在 Token 的位置是 \(n\)。</li>
+</ul>
+<p>经过 RoPE 旋转之后：</p>
+<h3>Q 的方向角</h3>
+<p>$$\alpha&#x27;=\alpha+m\theta$$</p>
+<h3>K 的方向角</h3>
+<p>$$\beta&#x27;=\beta+n\theta$$</p>
+<p>现在计算两个向量的方向角之差：</p>
+<p>$$\begin{aligned}\beta&#x27;-\alpha&#x27;&amp;=(\beta+n\theta)-(\alpha+m\theta)\\&amp;=\beta-\alpha+n\theta-m\theta\\&amp;=(\beta-\alpha)+(n-m)\theta\end{aligned}$$</p>
+<p>于是点积就变成了：</p>
+<p>$$\boxed{q&#x27;\cdot k&#x27;=\|q\|\|k\|\cos\left[\underbrace{(\beta-\alpha)}_{\text{原始内容关系}}+\underbrace{(n-m)\theta}_{\text{相对位置关系}}\right]}$$</p>
+<p>这就是整个 RoPE 最值得理解的一个公式。</p>
+<p>最终的点积同时包含了两类信息：</p>
+<ul>
+<li><strong>内容信息</strong>，由 Q、K 原本的长度和方向决定。</li>
+<li><strong>相对位置信息</strong>，由两个 Token 的位置差 \(n-m\) 决定。</li>
+</ul>
+<p>而且，这两类信息通过余弦函数共同影响注意力分数。</p>
+<h1 id="s6">六、回到你最开始看到的矩阵公式</h1>
+<p>你之前看到的公式是：</p>
+<p>$$(R_mq)^T(R_nk)=q^TR_{n-m}k$$</p>
+<p>现在我们来看看它究竟是如何推导出来的。</p>
+<p>这里为了简化符号，规定：</p>
+<p>$$R_m=R(m\theta)$$</p>
+<p>$$R_n=R(n\theta)$$</p>
+<p>也就是分别旋转 \(m\theta\) 和 \(n\theta\) 的旋转矩阵。</p>
+<h3>第一步：对 Q、K 进行旋转</h3>
+<p>$$q&#x27;=R_mq$$</p>
+<p>$$k&#x27;=R_nk$$</p>
+<h3>第二步：计算旋转后的点积</h3>
+<p>$$q&#x27;^Tk&#x27;=(R_mq)^T(R_nk)$$</p>
+<h3>第三步：使用矩阵转置性质</h3>
+<p>根据：</p>
+<p>$$(AB)^T=B^TA^T$$</p>
+<p>得到：</p>
+<p>$$=q^TR_m^TR_nk$$</p>
+<h3>第四步：利用旋转矩阵的特殊性质</h3>
+<p>旋转矩阵是正交矩阵，因此：</p>
+<p>$$R_m^T=R_m^{-1}=R_{-m}$$</p>
+<p>几何意义非常简单。</p>
+<p>如果原来逆时针旋转了 90°，那么逆操作就是顺时针旋转 90°。</p>
+<p>因此：</p>
+<p>$$=q^TR_{-m}R_nk$$</p>
+<h3>第五步：合并两次旋转</h3>
+<p>旋转矩阵还有一个性质，连续旋转两次，等价于将两个旋转角度相加。</p>
+<p>$$R_aR_b=R_{a+b}$$</p>
+<p>所以：</p>
+<p>$$R_{-m}R_n=R_{n-m}$$</p>
+<p>最终得到：</p>
+<p>$$\boxed{(R_mq)^T(R_nk)=q^TR_{n-m}k}$$</p>
+<p>这就是 RoPE 原始论文中相对位置机制的数学基础。<a href="https://arxiv.org/abs/2104.09864">RoFormer（arXiv）</a></p>
+<p><strong>整个过程没有额外执行一次位置相减操作。\(n-m\) 是旋转矩阵与点积运算结合后，自然产生的数学结果。</strong></p>
+<h1 id="s7">七、为什么实际 RoPE 要使用多组不同的旋转频率？</h1>
+<p>现在还有一个问题。</p>
+<p>如果每个 Token 都旋转 30°，那么前进 12 个 Token，就会旋转一整圈。</p>
+<p>$$12\times30^\circ=360^\circ$$</p>
+<p>此时位置 0 和位置 12 对应的旋转效果完全一样。</p>
+<p>模型仅凭这一组旋转就无法区分它们。</p>
+<p>所以实际的 RoPE 会将不同的二维分量对设置为不同的旋转频率。</p>
+<p>例如，一个八维向量：</p>
+<p>$$q=[q_1,q_2,q_3,q_4,q_5,q_6,q_7,q_8]$$</p>
+<p>可以分成四组。</p>
+<p>原始 RoPE 的频率计算公式为：</p>
+<p>$$\theta_i=10000^{-2i/d}$$</p>
+<p>其中 \(i\) 从 0 开始，\(d\) 是参与旋转的向量维度。<a href="https://arxiv.org/abs/2104.09864">RoFormer（arXiv）</a></p>
+<p>当 \(d=8\) 时：</p>
+<table>
+<thead>
+<tr>
+  <th>分量对</th>
+  <th style="text-align:right">每个位置旋转的弧度</th>
+  <th style="text-align:right">换算成角度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>\((q_1,q_2)\)</td>
+  <td style="text-align:right">1</td>
+  <td style="text-align:right">57.296°</td>
+</tr>
+<tr>
+  <td>\((q_3,q_4)\)</td>
+  <td style="text-align:right">0.1</td>
+  <td style="text-align:right">5.730°</td>
+</tr>
+<tr>
+  <td>\((q_5,q_6)\)</td>
+  <td style="text-align:right">0.01</td>
+  <td style="text-align:right">0.573°</td>
+</tr>
+<tr>
+  <td>\((q_7,q_8)\)</td>
+  <td style="text-align:right">0.001</td>
+  <td style="text-align:right">0.0573°</td>
+</tr>
+</tbody>
+</table>
+<p>可以把它想象成一个钟表。</p>
+<ul>
+<li>秒针旋转得很快。</li>
+<li>分针旋转得比较慢。</li>
+<li>时针旋转得更加缓慢。</li>
+</ul>
+<p>只观察秒针，很难确定当前具体时间。</p>
+<p>但是同时观察时针、分针和秒针，就能区分更多时间位置。</p>
+<p>RoPE 也是类似的道理。</p>
+<p>不同频率的组合，使模型能够获得不同尺度的相对位置信息。最后，各组二维向量的点积相加，就得到了完整向量的点积。</p>
+<p>还有一点非常重要，Q 和 K 对应的分量对必须使用相同的旋转频率，这样才能产生前面推导出的 \((n-m)\theta_i\)。</p>
+<h1 id="s8">八、模型真的知道两个 Token 相隔几个位置吗？</h1>
+<p>这里需要区分两个概念。</p>
+<p>假设一个 Token 在位置 3，另外一个 Token 在位置 8。</p>
+<p>它们相隔 5 个位置。</p>
+<p>经过 RoPE 之后，模型不会直接得到一个单独的数字 5。</p>
+<p>它得到的是：</p>
+<p>$$q^TR_5k$$</p>
+<p>这个计算结果受到相对位置 5 的影响，同时也受到 Q、K 本身内容的影响。</p>
+<p>模型可以通过训练，逐渐学习如何利用这种变化。</p>
+<p>例如在下面这句话中：</p>
+<blockquote>
+<p>小明昨天去超市买了苹果，他觉得非常好吃。</p>
+</blockquote>
+<p>当模型处理「他」的时候，可以学习利用内容关系和相对位置关系，判断应该关注前面的哪个 Token。</p>
+<p>需要注意的是，距离越近也并不保证注意力分数越高。具体分数仍然取决于模型学习到的 Q、K 向量以及各组旋转频率。</p>
+<hr />
+<h1 id="s9">九、总结整个 RoPE 的计算过程</h1>
+<svg class="flow" viewBox="0 0 700 610" role="img" aria-label="RoPE 计算流程"><defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6Z" fill="#64748b"/></marker></defs><path d="M350 53 L170 86" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/><path d="M350 53 L530 86" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/><path d="M170 133 L170 166" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/><path d="M530 133 L530 166" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/><path d="M170 213 L170 246" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/><path d="M530 213 L530 246" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/><path d="M170 293 L350 326" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/><path d="M530 293 L350 326" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/><path d="M350 373 L350 406" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/><path d="M350 453 L350 486" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/><path d="M350 533 L350 556" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/><rect x="205.0" y="7" width="290" height="46" rx="9" fill="#e8f2f8" stroke="#8ba8be"/><text x="350" y="35" text-anchor="middle" font-size="15" fill="#173b55">Token 的隐藏向量 X</text><rect x="25.0" y="87" width="290" height="46" rx="9" fill="#e8f2f8" stroke="#8ba8be"/><text x="170" y="115" text-anchor="middle" font-size="15" fill="#173b55">通过 WQ 生成 Q</text><rect x="385.0" y="87" width="290" height="46" rx="9" fill="#e8f2f8" stroke="#8ba8be"/><text x="530" y="115" text-anchor="middle" font-size="15" fill="#173b55">通过 WK 生成 K</text><rect x="25.0" y="167" width="290" height="46" rx="9" fill="#e8f2f8" stroke="#8ba8be"/><text x="170" y="195" text-anchor="middle" font-size="15" fill="#173b55">Q 内部每两个分量组成一组</text><rect x="385.0" y="167" width="290" height="46" rx="9" fill="#e8f2f8" stroke="#8ba8be"/><text x="530" y="195" text-anchor="middle" font-size="15" fill="#173b55">K 内部每两个分量组成一组</text><rect x="25.0" y="247" width="290" height="46" rx="9" fill="#e8f2f8" stroke="#8ba8be"/><text x="170" y="275" text-anchor="middle" font-size="15" fill="#173b55">根据位置 m 旋转</text><rect x="385.0" y="247" width="290" height="46" rx="9" fill="#e8f2f8" stroke="#8ba8be"/><text x="530" y="275" text-anchor="middle" font-size="15" fill="#173b55">根据位置 n 旋转</text><rect x="205.0" y="327" width="290" height="46" rx="9" fill="#e8f2f8" stroke="#8ba8be"/><text x="350" y="355" text-anchor="middle" font-size="15" fill="#173b55">计算旋转后的点积</text><rect x="180.0" y="407" width="340" height="46" rx="9" fill="#e8f2f8" stroke="#8ba8be"/><text x="350" y="435" text-anchor="middle" font-size="15" fill="#173b55">同时包含内容关系和相对位置 n−m</text><rect x="205.0" y="487" width="290" height="46" rx="9" fill="#e8f2f8" stroke="#8ba8be"/><text x="350" y="515" text-anchor="middle" font-size="15" fill="#173b55">缩放、Mask、Softmax</text><rect x="205.0" y="557" width="290" height="46" rx="9" fill="#e8f2f8" stroke="#8ba8be"/><text x="350" y="585" text-anchor="middle" font-size="15" fill="#173b55">得到注意力权重</text></svg>
+<p>如果只记住一句话，那么就是：</p>
+<p><strong>RoPE 利用绝对位置决定每个向量旋转多少度，再利用点积取决于两个向量夹角的数学性质，使绝对位置自然地转化为相对位置信息。</strong></p>
+<p>它最巧妙的地方在于，Transformer 原本就需要计算 Q、K 的点积，而 RoPE 只需要在点积之前对它们进行旋转，就可以让原来的注意力计算同时具备表达相对位置关系的能力。</p>
+</article></div><footer>RoPE · 数学原理与交互演示</footer>
+<script>
+const m=document.getElementById('m'),n=document.getElementById('n');
+function update(){const a=+m.value,b=+n.value,t=Math.PI/6,qa=a*t,ka=b*t;document.getElementById('mv').value=a;document.getElementById('nv').value=b;for(const [id,angle] of [['q',qa],['k',ka]]){const el=document.getElementById(id);el.setAttribute('x2',220+108*Math.cos(angle));el.setAttribute('y2',150-108*Math.sin(angle));}let delta=Math.atan2(Math.sin(ka-qa),Math.cos(ka-qa)),r=42;let x=220+r*Math.cos(qa),y=150-r*Math.sin(qa),xx=220+r*Math.cos(qa+delta),yy=150-r*Math.sin(qa+delta);document.getElementById('arc').setAttribute('d',`M${x} ${y} A${r} ${r} 0 0 ${delta<0?1:0} ${xx} ${yy}`);let dot=Math.cos((b-a)*t);document.getElementById('result').textContent=`Q: ${a*30}° · K: ${b*30}° · n−m = ${b-a} · 夹角 ${Math.round(Math.abs(delta)*180/Math.PI)}° · 点积 ${Math.abs(dot)<1e-10?'0.000':dot.toFixed(3)}`;document.getElementById('both').disabled=a>=24||b>=24;}
+m.oninput=n.oninput=update;document.getElementById('both').onclick=()=>{m.value=+m.value+1;n.value=+n.value+1;update()};document.getElementById('reset').onclick=()=>{m.value=3;n.value=1;update()};update();
+</script></body></html>

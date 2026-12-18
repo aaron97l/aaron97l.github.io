@@ -1,0 +1,554 @@
+<!doctype html>
+<!-- 晴日上午的海边学校。阳光越过灯塔，照亮露台的番茄与光伏板。纸白、墨蓝绿、海青、松绿、浅青、金黄、橙红、陶土。
+从天空、山岬、海面、石台到近景。番茄挂在花萼下，枝条入土，花盆落在台面，光伏板的斜框由两脚托住；帆船贴着水线漂行。 -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>光，究竟是什么？｜好奇物理 · 第 01 期</title>
+<style>
+:root{--ink:#103f45;--red:#c14623;--muted:#476666;--paper:#fcf9ef;--pale:#e7f3eb;--line:#b5c9bd;--gold:#ffd371;--serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",SimSun,serif;--base:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.9 var(--base);overflow-wrap:anywhere}
+a{color:inherit;text-underline-offset:4px}
+button,input,summary{font:inherit;color:inherit;cursor:pointer}
+button{padding:.45em 1em;border-radius:30px;background:transparent;border:1px solid var(--line);line-height:1.5;font-size:15px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover,summary:hover,nav a:hover{color:var(--red);border-color:var(--red)}
+button[aria-pressed=true],button.chosen{background:var(--ink);color:white;border-color:var(--ink)}
+button svg{width:17px;height:17px;flex:none}
+:focus-visible{outline:3px solid #ea7128;outline-offset:4px}
+input[type=range]{accent-color:var(--ink);margin:0;width:100%;height:25px;min-width:0}
+p,figure,h1,h2,h3{margin:0}
+h1,h2,h3,.serif{font-family:var(--serif);font-weight:800;line-height:1.45}
+h2{font-size:clamp(27px,3.6vw,40px);margin:9px 0 20px;letter-spacing:-.03em;text-wrap:balance}
+h3{font-size:23px}
+strong{font-weight:700}
+mark{color:var(--ink);font-weight:700;background:linear-gradient(transparent 63%,#ffe2a0 63%)}
+svg,canvas{display:block;max-width:100%}
+.wrap{width:min(1200px,94%);margin:auto}
+.mast,.brand,.controls,.row,footer,.buttons,.navplay{display:flex;align-items:center;gap:12px}
+.mast,footer,.row,.controls{justify-content:space-between}
+.mast{padding:17px 0 15px;border-bottom:1.5px solid var(--ink)}
+.brand{font-family:var(--serif);font-weight:900;letter-spacing:.1em;font-size:22px}
+.brand svg{height:36px;width:36px}
+.issue,.small,figcaption,.foot{color:var(--muted);font-size:14px;line-height:1.75}
+.issue{border-left:1px solid var(--line);padding-left:16px;font:500 13px var(--base);letter-spacing:.1em}
+.print{font-size:14px;padding:7px 15px}
+.cover{position:relative;isolation:isolate;margin-top:16px;background:#fff3d7;border-radius:5px;overflow:hidden;container-type:inline-size}
+.coverText{position:absolute;z-index:1;top:7.8%;left:6%}
+.kicker,.labtag{font-size:13px;letter-spacing:.15em;color:var(--red);font-weight:700;display:flex;align-items:center;gap:12px}
+.kicker:before,.labtag:before{content:"";display:inline-block;width:30px;height:2px;background:currentColor}
+.kicker{font-size:clamp(11px,1.25cqw,16px)}
+h1{font-size:6.65cqw;letter-spacing:-.045em;margin:.05em 0 .1em;line-height:1.42}
+h1 span{color:var(--red)}
+.sub{font-size:clamp(14px,1.82cqw,23px);letter-spacing:.04em;font-family:var(--serif);font-weight:600}
+.cover>svg{width:100%}
+.controls{font-size:13px;padding:10px 0 12px;border-bottom:1px solid var(--line);color:var(--muted);flex-wrap:wrap}
+.controls button{font-size:13px;border:none;padding:6px 8px}
+.navplay{gap:5px}
+.navplay label{display:flex;align-items:center;gap:6px;margin-left:6px}
+.navplay input{width:74px}
+.navplay output{min-width:42px}
+main,.narrow{width:min(824px,89%);margin:0 auto}
+.intro{padding:43px 0 32px}
+.intro p{font-size:clamp(19px,2.2vw,24px);font-family:var(--serif);font-weight:600;line-height:1.8}
+nav{margin-top:26px;display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-block:1px solid var(--line)}
+nav a{padding:13px 0;text-decoration:none;font-size:15px;text-align:center}
+nav b{color:var(--red);margin-right:6px;font:italic bold 18px Georgia}
+section{padding:42px 0 54px;border-bottom:1px solid var(--line)}
+section:first-of-type{padding-top:20px}
+p+p,figure+p,.pair+p,details+p,div.lab+p{margin-top:17px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:25px 0}
+.case{background:#e6f1df;padding:22px 25px 25px;border-radius:12px}
+.case:nth-child(2){background:#e0efef}
+.case svg{width:100%;height:108px;margin-bottom:12px}
+.case p{font-size:16px;margin-top:10px}
+.note{padding:4px 0 4px 20px;border-left:3px solid #e98a39;margin:24px 0 0}
+.lab{background:#fffef8;border:1px solid var(--line);padding:24px 28px;border-radius:14px;margin:26px 0}
+.labtag{font-size:12px;gap:8px}
+.labtag:before{width:20px}
+.lab h3{margin:5px 0 8px}
+.buttons{flex-wrap:wrap;gap:7px}
+.lab .row{flex-wrap:wrap;margin:14px 0 10px;gap:10px}
+label,output,.digit{font-variant-numeric:tabular-nums}
+output{font-weight:700}
+.instrument{background:#103840;color:#fcf9ef;border-radius:10px;margin:17px 0;padding:8px}
+.instrument svg,.instrument canvas{width:100%}
+#detector{aspect-ratio:4.8;width:100%}
+.labline{border-top:1px solid var(--line);padding-top:14px;margin-top:16px;font-size:16px}
+figcaption{margin-top:11px}
+details{padding:14px 0;border-block:1px solid var(--line);margin-top:24px}
+summary{font-weight:700;line-height:1.7}
+details p{font-size:16px;margin-top:12px}
+.equation{font:italic 600 clamp(21px,3vw,28px)/1.5 Georgia,serif;letter-spacing:.02em;display:block;text-align:center;margin:16px 0}
+.wave{position:relative;margin:15px 0;background:#103840;border-radius:10px}
+.wave svg{width:100%}
+#lambda{-webkit-appearance:none;appearance:none;background:linear-gradient(90deg,#7643bc,#4058ce 17%,#0096d5 28%,#28a871 40%,#8cba4f 50%,#ebc542 60%,#f48a31 69%,#e1432c 81%,#a31f31);border-radius:20px;height:12px;display:block;margin:14px 0 20px}
+#lambda::-webkit-slider-thumb{appearance:none;background:#fffef7;width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 2px #163e40}
+#lambda::-moz-range-thumb{background:#fffef7;width:20px;height:20px;border-radius:50%;border:2px solid #163e40}
+.stats{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--line);margin-top:16px;padding:12px 0}
+.stats div+div{border-left:1px solid var(--line);padding-left:24px}
+.stats output{display:block;font-size:clamp(20px,2.6vw,27px);line-height:1.55}
+.stats div:last-child output,.red{color:var(--red)}
+.bar{border-radius:3px;background:#e4ece7;overflow:hidden;height:7px;margin:9px 0;width:90%}
+.bar i{display:block;height:100%;background:#267d73;width:62%}
+.stats div+div i{background:#e7783f;width:31%}
+#force{font-size:21px;color:var(--red)}
+.box{background:#f9eccc;border-radius:12px;padding:25px 28px;margin-top:28px}
+.box p{margin-top:12px}
+.box details{border-color:#d3bd8d;padding-bottom:0;border-bottom:none;margin-top:17px}
+.quiz{padding-top:42px}
+.q{padding:20px 0;border-bottom:1px dashed var(--line)}
+.q p{font-weight:bold;margin-bottom:12px}
+.q .msg{margin-top:10px;font-size:15px;color:var(--muted)}
+.msg:empty{display:none}
+.q:last-of-type{border:none}
+.last{font-size:21px;line-height:1.8;margin-top:26px}
+.sources{margin:24px auto 45px;border:none;font-size:14px}
+.sources ul{padding-left:20px}
+.sources a:hover{color:var(--red)}
+footer{padding:20px 0 35px;border-top:1px solid var(--ink);font-size:14px}
+footer a{text-decoration:none}
+.printonly{display:none}
+@media(max-width:740px){
+body{font-size:16px}
+.mast{padding:11px 0}.brand{gap:7px;font-size:19px}.brand svg{width:30px;height:30px}.issue{padding-left:9px;font-size:11px}.issue span{display:none}.print{font-size:12px;padding:6px 9px}
+.coverText{position:relative;left:0;top:0;padding:23px 0 0 6%;background:#fff3d7}
+h1{font-size:10.4cqw;line-height:1.5;margin:.05em 0}
+.sub{font-size:3.9cqw;letter-spacing:0}
+.cover>svg{width:100%;max-width:none;margin-top:-1%}
+.controls{gap:2px;justify-content:center;padding:9px 0}.controls>span{display:none}.navplay{gap:2px}
+.intro{padding:29px 0 18px}
+nav{grid-template-columns:repeat(2,1fr);margin-top:20px}
+nav a{padding:8px 0;font-size:14px}
+.pair{grid-template-columns:1fr;gap:13px}
+section{padding:32px 0}
+.lab,.box{padding:18px 16px;margin:22px -6px}
+.lab h3,h3{font-size:21px}
+.instrument{padding:4px}
+#detector{aspect-ratio:2.7}
+.buttons button,.lab button{font-size:14px;padding:7px 12px}
+.stats div+div{padding-left:12px}.stats .small{font-size:13px}
+.last{font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@page{margin:16mm}
+@media print{
+*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+body{font-size:11pt;line-height:1.65}
+.wrap,main,.narrow{width:100%}
+.controls,button,input,nav,.interactive,footer a{display:none!important}
+.printonly{display:block}section{break-before:page;border:none;padding:10px 0}
+section:first-of-type{break-before:auto}
+.lab,.case,.box,.q,figure{break-inside:avoid}.lab,.box{margin:14px 0;padding:15px}
+h2{font-size:23pt;margin:8px 0}h3{font-size:15pt}
+p,.case p,details p,.labline,.small,figcaption{font-size:10.5pt}
+.intro{padding:16px 0}.intro p{font-size:14pt}
+.sources{margin:6px 0}details{margin-top:10px}
+.pair{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body id="top">
+<header class="wrap">
+<div class="mast">
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#113f45"/><path d="M20 3Q20 19 36 20Q20 21 20 37Q19 21 4 20Q19 19 20 3Z" fill="#ffdb7b"/><circle cx="29" cy="11" r="2.4" fill="#fff3d7"/></svg>好奇物理 <span class="issue">第 01 期<span>　/　初三科学读本</span></span></div>
+<button class="print" onclick="window.print()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM16 11.5h2"/></svg>打印本期</button>
+</div>
+<div class="cover">
+<div class="coverText"><div class="kicker">窗台上的物理课</div><h1><span>光</span>，究竟是什么？</h1><div class="sub">一束阳光，怎样让番茄变甜，又让风扇转起来？</div></div>
+<svg viewBox="0 0 1200 534" role="img" aria-label="海边的清晨，阳光落在窗台上的番茄和太阳能电池板上，远处的小船驶过灯塔。" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#fff3d7"/><stop offset=".53" stop-color="#ffe5b3"/><stop offset=".97" stop-color="#ffd371"/></linearGradient>
+<linearGradient id="sea" x2="0" y2="1"><stop stop-color="#a7dcd1"/><stop offset="1" stop-color="#449d9d"/></linearGradient>
+<linearGradient id="glass" x2=".85" y2="1"><stop stop-color="#367f8f"/><stop offset=".53" stop-color="#19566a"/><stop offset="1" stop-color="#113f51"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#fff9cd"/><stop offset="1" stop-color="#ffe294" stop-opacity="0"/></radialGradient>
+<pattern id="cells" patternUnits="userSpaceOnUse" width="74" height="50"><path d="M5 0H69L74 5V45L69 50H5L0 45V5Z" stroke="#b6ded4" stroke-width="1.45" fill="none"/><path d="M18 0V50M37 0V50M56 0V50" stroke="#a7dcd1" stroke-width=".7" opacity=".65"/></pattern>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".67" numOctaves="3" stitchTiles="stitch"/></filter>
+<g id="gull" fill="none" stroke="#164950" stroke-linecap="round" stroke-width="3"><path d="M-17 -5Q-6 -6 0 3Q6 -7 18 -9"/></g>
+<g id="shine" fill="#fffbe5"><path d="M0 -12Q1 -1 9 0Q1 1 0 12Q-1 1 -9 0Q-1 -1 0 -12"/></g>
+<g id="fir"><path d="M0 0Q-12 -32 1 -76Q14 -35 0 0" fill="#20645b"/><path d="M1 -65L0 2" stroke="#15484b" stroke-width="2"/></g>
+<g id="leaf">
+<path d="M0 0Q-25 -27 -51 -19L-47 -14Q-70 -19 -94 0Q-73 5 -54 15L-55 10Q-24 24 0 0" fill="#27836a" stroke="#11484a" stroke-width="2"/>
+<path d="M0 0Q-25 23 -55 10L-54 15Q-68 8 -92 0Q-46 -6 0 0" fill="#155754"/>
+<path d="M0 0Q-39 -5 -83 0M-26 -2L-42 -13M-43 -2L-61 7M-54 -2L-68 -8" fill="none" stroke="#a9cf85" stroke-width="2" stroke-linecap="round"/>
+</g>
+<g id="tomato">
+<path d="M-1 -34C-24 -47 -49 -26 -45 3C-42 32 -21 48 2 46C27 47 47 24 46 -2C45 -30 20 -44 -1 -34Z" fill="#f26935" stroke="#143f43" stroke-width="2.5"/>
+<path d="M-43 7C-31 39 36 36 39 -19C64 37 -23 77 -43 7" fill="#c74628"/>
+<path d="M-33 -7Q-30 -19 -21 -22" stroke="#ffc579" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="-34" cy="2" r="2.5" fill="#ffc579"/>
+<path d="M-1 -35Q-14 -45 -27 -40L-11 -33L-25 -25L-5 -30L0 -17L6 -31L24 -26L12 -35L24 -42Q7 -43 -1 -35" fill="#236950" stroke="#103f45" stroke-width="1.8" stroke-linejoin="round"/>
+</g>
+</defs>
+<path fill="url(#sky)" d="M0 0H1200V534H0Z"/>
+<circle cx="909" cy="123" r="264" fill="url(#glow)"/>
+<g fill="#fffadc" opacity=".58"><path d="M910 120L112 426H330Z"/><path d="M912 116L623 428H722Z"/><path d="M913 120L946 440H1030Z"/></g>
+<circle cx="909" cy="123" r="98" fill="none" stroke="#fffdf1" stroke-width="1.4"/><circle cx="909" cy="123" r="83" fill="#ffbd4f"/>
+<circle cx="909" cy="123" r="72" fill="#ffd361"/>
+<g fill="#fff9e7"><path d="M1010 99Q1036 87 1065 89Q1093 48 1135 75Q1162 58 1200 65V99Z"/><path d="M630 235Q653 218 688 224Q722 190 764 222L834 235Z"/><path d="M0 272Q22 252 44 256Q70 226 107 252Q136 240 191 272Z"/></g>
+<g id="birds"><use href="#gull" transform="translate(734 149) rotate(-8)"/><use href="#gull" transform="translate(782 116) scale(.65)"/><use href="#gull" transform="translate(791 172) scale(.48)"/></g>
+<path fill="#a9d3bc" d="M0 307Q114 253 234 295T461 290Q523 268 598 301T746 294Q900 230 1041 285L1200 224V358H0Z"/>
+<path fill="#74b6aa" d="M0 292Q92 261 201 317L364 336Q451 292 524 316L624 339L882 320L1065 280L1200 260V366H0Z"/>
+<path fill="url(#sea)" d="M0 329H1200V470H0Z"/>
+<path stroke="#fffbdf" d="M0 329H1200M406 353H576M662 392H796M461 425H577M55 382H231M475 379H540" fill="none" stroke-width="3"/>
+<g fill="#fff3c1"><path d="M843 333H969L938 340H882ZM795 345H1004L913 350H817ZM845 357H979L953 363H853ZM769 372H1011L839 380ZM808 392H929L858 398Z"/></g>
+<g id="cape">
+<path fill="#518e72" d="M867 331L942 305L963 285L1050 261L1200 212V331Z"/>
+<path fill="#26675f" d="M896 330L975 310L1005 294L1093 272L1137 246L1200 238V333Z"/>
+<use href="#fir" transform="translate(995 291) scale(.58)"/><use href="#fir" transform="translate(1011 290) scale(.8)"/><use href="#fir" transform="translate(1142 263) scale(.95)"/><use href="#fir" transform="translate(1165 259) scale(1.26)"/>
+<g stroke="#103f45" stroke-width="2.4" stroke-linejoin="round">
+<path d="M1040 283L1055 169H1084L1099 280Z" fill="#fffae9"/>
+<path d="M1071 170L1085 280L1097 279L1083 170Z" fill="#f4cd96" stroke="none"/>
+<path d="M1052 192L1088 200L1091 225L1049 216Z" fill="#e45c32" stroke="none"/>
+<path d="M1065 279V260Q1071 250 1078 260V279M1064 238V229H1071V238Z" fill="#15484b"/>
+<path d="M1046 169H1092V175H1046ZM1055 145H1083V169H1055Z" fill="#174952"/>
+<path d="M1060 149H1078V163H1060Z" fill="#ffdc76" stroke="none"/>
+<path d="M1069 148V165M1047 168V158H1091V168M1069 134V120" fill="none"/>
+<path d="M1047 145L1069 130L1091 145Z" fill="#e56032"/>
+<path d="M1094 276V249L1112 239L1136 251V270Z" fill="#fff3d7"/><path d="M1088 250L1110 233L1141 249Z" fill="#de5c35"/>
+</g>
+<path fill="#154f50" d="M924 336L970 321L993 318Q1016 279 1051 277Q1074 270 1099 273L1178 249L1200 247V338Z"/>
+<path stroke="#a1c99a" stroke-width="4" fill="none" d="M1007 302Q1032 273 1075 277L1112 272"/>
+</g>
+<g id="boat" stroke="#15484b" stroke-width="2" stroke-linejoin="round">
+<path d="M553 392Q606 398 663 392L651 405H572Z" fill="#c7512d"/>
+<path d="M608 391L608 300M608 312L566 383H604Z" fill="#fffbdf"/>
+<path d="M614 316Q643 348 650 383H614Z" fill="#ffcc6c"/>
+<path d="M608 301L584 306L608 311" fill="#e45c32"/>
+<path d="M545 406H672M586 414H638" stroke="#eaffdf" stroke-width="3"/>
+</g>
+<g id="glints"><use href="#shine" x="513" y="365"/><use href="#shine" x="703" y="409"/><use href="#shine" x="766" y="351"/><use href="#shine" x="415" y="393"/></g>
+<path d="M0 449H1200V534H0Z" fill="#f6ce94"/><path d="M0 449H1200V465H0Z" fill="#ffebbe"/>
+<path d="M0 511H1200V534H0Z" fill="#d99669"/><path d="M0 511H1200" stroke="#103f45" stroke-width="2.5"/>
+<path d="M18 486H104M405 477H515M488 498H652M1114 487H1200" stroke="#fcf0c7" stroke-width="4"/>
+<ellipse cx="256" cy="491" rx="180" ry="11" fill="#b67951" opacity=".55"/>
+<g stroke="#103f45" stroke-width="3" stroke-linejoin="round">
+<path d="M132 405H304L285 484Q222 502 153 484Z" fill="#df7846"/><path d="M241 410H303L284 484Q260 492 218 490Z" fill="#af5236" stroke="none"/>
+<path d="M127 396H310L307 422Q219 433 130 421Z" fill="#f5985f"/>
+<ellipse cx="218" cy="397" rx="91" ry="8" fill="#714231"/>
+<path d="M155 438L164 472" stroke="#ffc691" stroke-width="5" stroke-linecap="round"/>
+</g>
+<g fill="none" stroke-linecap="round">
+<path id="stem" d="M215 396Q215 353 194 323Q175 299 186 253M197 327Q239 280 281 301L302 321M206 347Q149 292 102 317L94 334M191 317Q172 289 128 277M220 394Q269 359 356 370M209 370Q174 347 150 360" stroke="#143f43" stroke-width="9"/>
+
+<path d="M215 396Q215 353 194 323Q175 299 186 253M197 327Q239 280 281 301L302 321M206 347Q149 292 102 317L94 334" stroke="#649457" stroke-width="4"/>
+</g>
+<use href="#leaf" transform="translate(182 283) rotate(32) scale(.92)"/>
+<use href="#leaf" transform="translate(185 263) rotate(160) scale(.89)"/>
+<use href="#leaf" transform="translate(143 283) rotate(-5) scale(1.15)"/>
+<use href="#leaf" transform="translate(248 295) rotate(166) scale(1.2)"/>
+<use href="#leaf" transform="translate(280 301) rotate(194) scale(1.28)"/>
+<use href="#leaf" transform="translate(122 312) rotate(-13) scale(1.23)"/>
+<use href="#leaf" transform="translate(177 349) rotate(31) scale(.88)"/>
+<use href="#leaf" transform="translate(213 385) rotate(-8) scale(1.13)"/>
+<use href="#leaf" transform="translate(337 370) rotate(165) scale(1.19)"/>
+<use href="#leaf" transform="translate(332 370) rotate(210) scale(.9)"/>
+<use href="#tomato" transform="translate(94 361) scale(.8)"/>
+<use href="#tomato" transform="translate(302 356)"/>
+<use href="#leaf" transform="translate(244 376) rotate(220) scale(.97)"/>
+<use href="#leaf" transform="translate(163 355) rotate(-38) scale(1.03)"/>
+<path d="M687 486L1050 475L1156 493L790 504Z" fill="#ab704d" opacity=".6"/>
+<g stroke="#103f45" stroke-width="3" stroke-linejoin="round">
+<path d="M833 374V480H848V374ZM1031 374V480H1046V374Z" fill="#a9d3bc"/>
+<path d="M770 475L834 407V423L786 477ZM969 475L1031 407V423L984 477Z" fill="#246268"/>
+<path d="M681 473L765 309H1139L1143 318L1061 485H685Z" fill="#144a52"/>
+<path d="M681 473L765 309H1139L1057 473Z" fill="#fbf6dc"/>
+</g>
+<g transform="matrix(.96 0 -.5 1 772 316)">
+<path d="M0 0H370V150H0Z" fill="url(#glass)"/>
+<path d="M0 0H370V150H0Z" fill="url(#cells)"/>
+<path d="M33 150L114 0H210L129 150ZM156 150L237 0H249L168 150Z" fill="#d5f6ec" opacity=".12"/>
+</g>
+<use href="#shine" transform="translate(1049 334) scale(1.45)"/>
+<path d="M0 0H1200V534H0Z" filter="url(#grain)" opacity=".055" style="mix-blend-mode:multiply" pointer-events="none"/>
+</svg>
+</div>
+<div class="controls"><span>图 01　海边的清晨 · 同一束阳光的两种去向</span>
+<div class="navplay"><button id="toggle"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path id="togicon" d="M4 3H8V17H4ZM12 3H16V17H12Z"/></svg><span>暂停</span></button>
+<button id="restart"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M4 8a7 7 0 1 1 0 5M3 2V8H9"/></svg>重播</button>
+<label>封面速度<input type="range" id="speed" min=".5" max="2" step=".5" value="1"><output for="speed" id="rate">1×</output></label></div></div>
+</header>
+<main>
+<noscript><p class="note">当前阅读器未启用脚本。请用浏览器打开文件体验互动实验，正文中也写出了实验结果。</p></noscript>
+<div class="intro">
+<p>你从植物和太阳能发电想到“光有能量”，这一步推理是对的。光是一种电磁波。它和物质交换能量时，常常是一份一份地传递的，每一份对应一个光子。<mark>光能传递能量，也能推东西，可单个光子的静止质量为零。</mark>这三件事怎么能同时成立？</p>
+<nav aria-label="本期目录"><a href="#energy"><b>01</b>能量去哪了</a><a href="#wave"><b>02</b>光是什么</a><a href="#color"><b>03</b>一份光有多大</a><a href="#mass"><b>04</b>光有质量吗</a></nav>
+</div>
+<section id="energy">
+<div class="kicker">01　追踪能量</div>
+<h2>关掉阳光，什么会停下来？</h2>
+<p>想象你拿一块纸板，遮住窗台上的太阳能电池板。它直接连着一个小风扇，没有额外的蓄电池。扇叶慢慢停了。移开纸板，风扇又转了。中间没有人去拧发条，<strong>让扇叶转动的能量，是光从太阳带来的。</strong></p>
+<p>旁边的番茄也在接收这份能量。两边收到的都是阳光，用法却很不一样。</p>
+<div class="pair">
+<article class="case">
+<svg viewBox="0 0 300 112" aria-hidden="true">
+<g stroke="#103f45" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="34" cy="39" r="18" fill="#ffd371" stroke="#d48827"/>
+<path d="M34 12V4M34 66V74M7 39H1M61 39H69M15 20L10 15M15 58L10 63M53 20L58 15M53 58L58 63M67 53L98 66M89 55L98 66L83 68" fill="none" stroke="#d48827"/>
+<path d="M98 99Q128 67 155 49" fill="none" stroke-width="4"/>
+<use href="#leaf" transform="translate(115 81) rotate(145) scale(1.04 1.38)"/>
+<path d="M193 60H220M212 54L220 60L212 66" fill="none"/>
+<use href="#tomato" transform="translate(259 60) scale(.73)"/>
+</g></svg>
+<h3>叶子把能量存进糖里</h3>
+<p>叶绿素吸收光，使其中的电子获得能量。经过一连串反应，植物用二氧化碳和水制造糖，释放氧气。你咬到的甜味里，就藏着一部分转化来的<strong>化学能</strong>。</p>
+</article>
+<article class="case">
+<svg viewBox="0 0 300 112" aria-hidden="true">
+<g stroke="#103f45" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="37" cy="26" r="16" fill="#ffd371" stroke="#d48827"/>
+<path d="M58 21L87 35M78 24L87 35L72 36M32 50L59 64M51 51L59 64L45 65" fill="none" stroke="#d48827"/>
+<path d="M106 73V95H212Q221 95 221 88V52H245M127 65V85H199Q207 85 207 75V37H248V51" fill="none"/>
+<path d="M60 80L86 22H177L151 80Z" fill="#205967"/><path d="M90 80L116 22M120 80L146 22M73 51H164" stroke="#acdcd5"/>
+<path d="M228 101L235 95H244V61H252V95H262L268 101Z" fill="#1f736b"/>
+<circle cx="248" cy="51" r="41" fill="#ffffef"/>
+<g fill="#ef7b43"><path id="blade" d="M248 51Q224 18 253 17Q277 19 248 51Z"/><use href="#blade" transform="rotate(120 248 51)"/><use href="#blade" transform="rotate(240 248 51)"/></g>
+<circle cx="248" cy="51" r="6" fill="#ffd371"/></g></svg>
+<h3>电池板让电荷流动</h3>
+<p>硅吸收合适的光，材料里原有的电子得到能量，有些就能自由移动。电池内部的电场帮助分开正负电荷。接通电路，电流流过电动机，<strong>电能</strong>又转化成了扇叶的动能等。</p>
+</article>
+</div>
+<p><strong>那番茄新增的肉，是阳光变成的吗？</strong>想一想做饭时的米和火。米是原料，火提供能量。番茄大部分是水，糖里的碳来自空气中的二氧化碳。阳光提供了把原料重新组合起来的能量。</p>
+<div class="note">能量还会走别的路。摸摸晒过太阳的窗台，你感到的温热，就来自它吸收的光能转化成的内能。</div>
+</section>
+<section id="wave">
+<div class="kicker">02　观察光本身</div>
+<h2>太阳和地球之间几乎是空的，<br>光靠什么传过来？</h2>
+<p>你在水面点一下，水波向外散开。池里的浮标跟着起伏，却不用一路漂到对岸。这个比喻有用，因为它让我们看到，<strong>能量可以传出去，原地的东西不必跟着跑完全程。</strong></p>
+<p>但太空里没有一池水。光里到底什么在“起伏”？</p>
+<p>把一块磁铁靠近小磁针，隔着一点空隙，指针也会转。物理学家用<strong>磁场</strong>描述这种能在空间各处产生磁力的作用。电荷周围也有能对其他电荷施力的<strong>电场</strong>。光传播时，空间中电场和磁场的大小、方向有规律地变化，这种变化向前传播，就是<strong>电磁波</strong>。它在真空中也能传播，每秒约 30 万千米。按日地平均距离约 1.5 亿千米算，太阳表面出发的光，要飞约 8 分 20 秒才到你的窗台。</p>
+<p>我们眼睛能看见的只占电磁波家族的一小段。遥控器发出的红外线、收音机接收的无线电波，也是这个家族的成员。</p>
+<h3 style="margin-top:30px">那为什么还要说“光子”？</h3>
+<p style="margin-top:10px">让很弱的单色光照向两条很窄的平行缝，后面放一块能记录单个光子的屏幕。每次探测，屏幕只在某个位置留下一个点。对于这种光，探测器吸收能量时，是一份一份地接收的。物理学家把光的这种最小单元叫作<strong>光量子</strong>，简称<strong>光子</strong>。</p>
+<figure class="lab">
+<div class="labtag">实验 01　双缝干涉</div>
+<h3>一次一个点，攒起来会怎样？</h3>
+<p class="small">先看 1 个点，再选 100 个、8,000 个。最后挡住一条缝，对比同样多的点怎样分布。</p>
+<div class="row"><div class="buttons" id="slits"><button data-v="2" aria-pressed="true">两条缝</button><button data-v="1" aria-pressed="false">只开一条缝</button></div><output id="nHits">已记录 1 个点</output></div>
+<div class="instrument"><canvas width="1440" height="300" id="detector" role="img" aria-label="模拟探测屏，显示单个光子的落点"></canvas></div>
+<div class="buttons" id="counts"><button data-v="1" aria-pressed="true">1 个</button><button data-v="100" aria-pressed="false">100 个</button><button data-v="8000" aria-pressed="false">8,000 个</button><button id="add">再来 1 个</button></div>
+<p class="labline" id="seen" aria-live="polite">一次只记录到一个点。只看这个点，猜不出下一个会落在哪里。</p>
+<figcaption>这是按理想窄缝的远场概率分布生成的模拟，画的是探测屏正面。亮点代表探测记录，大小经过放大。切换缝数时保持记录总数相同，实际收集时间可能不同。</figcaption>
+</figure>
+<p>为什么多开一条缝，有些地方反而暗了？想想两圈水波相遇。波峰遇上波峰，水面起伏更大。波峰遇上同样高的波谷，起伏就抵消了。这就是<strong>干涉</strong>。</p>
+<p>即使每次只发出一个光子，只要不能区分它走哪条缝，两条路径对应的量子波幅也能相互加强或抵消。加强的地方更容易探测到光子，抵消的地方几乎等不到它。你可以把“波幅”想成用来计算落点概率、能互相叠加的量。于是，<mark>单次看见一个点，多次看见波的规律。</mark>同一种光在同一个实验里，既显示出粒子性，又显示出波动性。这就是“波粒二象性”。</p>
+<details><summary>光子会像一颗小球，沿着波浪线上下飞吗？</summary><p>画一条波浪线时，横向可以表示空间中的位置，高低表示那一刻电场沿某个方向的数值。它就像一张气温曲线图，气温曲线往上走，并不表示温度计飞上了天。光子也没有沿着那条线颠簸前进。</p></details>
+<details><summary>那我为什么能看见红番茄？</summary><p>阳光里混着许多颜色的光。成熟番茄的表皮和果肉吸收了其中一些颜色的光，反射回来的光里红光占比较高。这些光进入眼睛，被视网膜上的感光细胞吸收，触发神经信号。大脑根据这些信号，让你感受到红色。关掉所有光源，番茄还在，眼睛却收不到从它反射过来的可见光了。</p></details>
+</section>
+<section id="color">
+<div class="kicker">03　计算一束光的能量</div>
+<h2>一个蓝光光子，能赢过几个红光光子？</h2>
+<p>先把问题拆开。买邮票时要看面值，也要看张数。光也有类似的两笔账。<strong>光的频率决定每个光子的能量，光子数告诉你一共收到了多少份。</strong></p>
+<p>相邻两个波峰之间的距离叫<strong>波长</strong>。站在一个固定位置，每秒经过的完整波的个数叫<strong>频率</strong>。真空中各种颜色的光跑得一样快，波峰排得越密，一秒经过的就越多。所以蓝光比红光波长短、频率高，单个光子的能量也更大。</p>
+<figure class="lab">
+<div class="labtag">实验 02　光子的能量</div>
+<h3>给光换个颜色，再换个数量</h3>
+<div class="wave"><svg viewBox="0 0 720 130" role="img" aria-label="同一段空间里，波长越短，波峰越密"><path stroke="#729893" stroke-dasharray="6 6" d="M0 65H720"/><path id="wavePath" stroke-width="4.5" stroke-linecap="round" fill="none"/></svg></div>
+<div class="row"><label for="lambda">真空波长</label><output id="waveRead" for="lambda">红光 · 650 纳米</output></div>
+<input id="lambda" type="range" min="400" max="700" step="5" value="650" aria-describedby="waveHelp">
+<div class="buttons"><button id="blue">换成蓝光 · 450 nm</button><button id="red">换成红光 · 650 nm</button></div>
+<div class="row"><label for="quantity">同色光子数</label><output for="quantity" id="quantityRead">1 个</output></div>
+<input type="range" id="quantity" min="1" max="10" value="1">
+<div class="stats">
+<div><span class="small">单个光子的能量</span><output id="one">1.91 eV</output><div class="bar"><i id="oneBar"></i></div></div>
+<div><span class="small">这批光子的总能量</span><output id="total">1.91 eV</output><div class="bar"><i id="totalBar"></i></div></div>
+</div>
+<p class="labline" id="compare" aria-live="polite">一个 650 nm 的红光光子，能量约为一个 450 nm 蓝光光子的 69%。</p>
+<figcaption id="waveHelp">两条能量条使用同一刻度，总能量先计算再四舍五入。nm（纳米）是十亿分之一米。eV（电子伏特）是很小的能量单位，1 eV 约合 1.60 × 10⁻¹⁹ 焦耳。颜色为近似显示，曲线表示电场随位置的变化。</figcaption>
+</figure>
+<p><strong>回到刚才的问题。</strong>按上面两个按钮选定的波长，1 个蓝光光子约有 2.76 eV，赢过 1 个红光光子的 1.91 eV。可只要拿出 2 个这样的红光光子，合起来就有约 3.81 eV，反超了！</p>
+<p>因此，单看颜色，无法判断整束光的总能量。对于同一种颜色的光，照射时间和面积相同，收到的光子越多，光就越强。比较不同颜色时，还得记得人眼对各种颜色的敏感程度不同。</p>
+<details><summary>想算一算？一焦耳的红光有多少个光子？</summary>
+<p>物理学家把单个光子的能量写成 <b>E = hf = hc/λ</b>。其中 h 是普朗克常量，f 是频率，c 是真空光速，λ 是真空波长。用纳米表示波长时，有个方便的算法。</p>
+<p>单个光子能量（eV）≈ 1239.84 ÷ 波长（nm）。波长 650 nm 的红光，每个光子约有 1.91 eV，也就是 3.06 × 10⁻¹⁹ 焦耳。用 1 焦耳除以这个数，大约是 <b>3.27 × 10¹⁸ 个光子</b>。所以平常的灯光看起来那么连贯。</p></details>
+</section>
+<section id="mass">
+<div class="kicker">04　解开质量之谜</div>
+<h2>光子质量为零，怎么还能推东西？</h2>
+<p>先想象你穿着溜冰鞋，站在光滑的冰面上。朋友从左边扔来一个篮球，你一把接住，身体会往右滑。如果你把球朝朋友推回去，你自己就会往右滑得更快。</p>
+<p>这里藏着一个有方向的物理量，叫<strong>动量</strong>。同一个球飞得越快，或是以相同速度飞来的球越重，你要把它接停就越费劲，它的动量也越大。接球时，你让球原来向右的动量变成零。把球送回去时，球还要获得向左的动量。球的动量变化越大，你得到的反向动量也越大。</p>
+<p>光照到物体上，也能传递动量。光子被吸收，物体就得到它的动量。光子迎面照上镜子又原路返回，动量方向反了，镜子受到的推力就更大。这种现象叫<strong>光压</strong>。</p>
+<figure class="lab">
+<div class="labtag">实验 03　太阳帆</div>
+<h3>同一束光，哪种帆受力更大？</h3>
+<p class="small">想象一艘远离空气阻力的飞船。光从左边垂直照在帆面上。试着更换材料，再调节整面帆收到的光功率。</p>
+<div class="instrument">
+<svg viewBox="0 0 720 218" role="img" aria-label="阳光从左侧射向太阳帆，右侧箭头的长度表示推力">
+<defs>
+<linearGradient id="foil" x2="1" y2=".9"><stop stop-color="#fffbe9"/><stop offset=".45" stop-color="#b2e0d8"/><stop offset=".55" stop-color="#effff0"/><stop offset="1" stop-color="#62a5a3"/></linearGradient>
+<linearGradient id="sunbeam"><stop stop-color="#ffbb52" stop-opacity=".45"/><stop offset="1" stop-color="#ffdc77" stop-opacity=".04"/></linearGradient>
+<g id="lineRay"><path d="M46 0H375" stroke="#ffda73" stroke-width="3"/><path d="M270 -7L287 0L270 7Z" fill="#ffda73"/></g>
+<g id="backRay"><path d="M374 0H47" stroke="#f5fff5" stroke-dasharray="9 6" stroke-width="2.4"/><path d="M179 -7L162 0L179 7Z" fill="#f5fff5"/></g></defs>
+<g fill="#bce2da" opacity=".9"><circle cx="223" cy="31" r="2"/><circle cx="78" cy="183" r="1.5"/><circle cx="322" cy="178" r="2"/><circle cx="628" cy="39" r="2"/><circle cx="505" cy="181" r="2.2"/><circle cx="656" cy="177" r="1.6"/><circle cx="563" cy="56" r="1.8"/><circle cx="473" cy="36" r="1.6"/></g>
+<use href="#shine" transform="translate(568 159) scale(.65)"/><use href="#shine" transform="translate(139 36) scale(.45)"/>
+<circle cx="-65" cy="109" r="123" fill="#fda643"/><circle cx="-65" cy="109" r="112" fill="#ffd474"/>
+<g id="rays"><path fill="url(#sunbeam)" d="M43 44H377V173H43Z"/><use href="#lineRay" y="55"/><use href="#lineRay" y="102"/><use href="#lineRay" y="149"/>
+<g id="reflected"><use href="#backRay" y="72"/><use href="#backRay" y="119"/><use href="#backRay" y="166"/></g></g>
+<path d="M396 12L464 109L396 206M396 12L436 109L396 206" stroke="#87b8b3" stroke-width="2" fill="none"/>
+<path d="M437 98H470V120H437Z" fill="#ef8851" stroke="#fff4cd" stroke-width="2"/>
+<path id="sail" d="M379 38L396 12L415 174L396 206Z" fill="url(#foil)" stroke="#d6f7e7" stroke-width="2.5"/>
+<path d="M379 38L415 174M396 12V206" stroke="#609598" stroke-width="1.7"/>
+<path id="thrust" fill="#ff9b63"/>
+</svg>
+</div>
+<div class="buttons" id="finish"><button data-v="1" aria-pressed="false">完全吸收</button><button data-v="2" aria-pressed="true">镜面反射</button></div>
+<div class="row"><label for="power">入射光功率</label><output for="power" id="watts">1,000 瓦</output></div>
+<input type="range" id="power" min="0" max="2000" step="100" value="1000">
+<div class="row"><strong>向右的推力</strong><output for="power" id="force" aria-live="polite">6.67 微牛</output></div>
+<p id="pushText" class="labline"></p>
+<figcaption>橙色箭头表示推力，白色虚线表示反射光，为便于看清稍作错位。1 瓦表示每秒传递 1 焦耳的能量，1 微牛是百万分之一牛。这里按静止理想帆计算，忽略受热后再次辐射的影响。</figcaption>
+</figure>
+<p>哪怕整面反光帆接收到 1,000 瓦的光，推力也只有约 6.67 微牛，比一粒米在地球上受到的重力还小。但只要光一直照着，微弱的推力就能持续改变飞船的速度。航天工程师真的造出了这样的太阳帆。</p>
+<h3 style="margin-top:32px">等等，动量不等于质量乘速度吗？</h3>
+<p style="margin-top:12px">对于日常速度下的篮球，用“质量 × 速度”计算动量很准确。要是把这个近似公式直接套到光子身上，就会得出“零乘光速等于零”。问题出在<strong>把适用于低速物体的公式，用到了光上。</strong></p>
+<p>相对论告诉我们，光子的动量大小等于它的能量除以真空光速，写成 <b>p = E/c</b>。光子有能量，就有动量。光速这个除数特别大，也就解释了为什么你站在阳光下，很容易感觉到热，却很难感觉到推力。</p>
+<div class="note"><strong>这里的“质量”指静止质量，也叫不变质量。</strong>它是粒子本身的性质，和我们从哪个方向、以什么速度观察它无关。现代物理中，光子的这个质量为零。真空中的自由光子总以光速传播，没有一个能让它停下来的观察视角。光子被吸收时，它的能量和动量交给了物质，那里也不会剩下一颗停住的小球。</div>
+<details open><summary>那爱因斯坦的 E = mc² 怎么解释？</summary>
+<p>你可能想把公式倒过来，用光子的能量除以光速的平方，算出它的质量。关键在于，这里写得更清楚一些应该是 <strong>E₀ = mc²</strong>，小小的下标 0 提醒我们，这是一个物体或系统<strong>整体静止时</strong>的能量。</p>
+<p>更普遍的公式还考虑了动量。下面这行不用背，只要看看等号右边有几项。</p>
+<div class="equation">E² = (mc²)² + (pc)²</div>
+<p>这里 E 是总能量，m 是静止质量，p 是动量大小，c 是真空光速。</p>
+<p><b>静止的球</b>，动量 p 为零，右边只剩第一项，得到 E₀ = mc²。<br><b>飞行的光子</b>，质量 m 为零，右边还有第二项，得到 E = pc。</p>
+<p>所以，<mark>质量为零，只让其中一项变为零。光子的能量仍然可以大于零。</mark></p>
+</details>
+<aside class="box">
+<div class="labtag">思想实验　镜子做的盒子</div>
+<h3 style="margin-top:8px">如果把阳光装进盒子，盒子会变重吗？</h3>
+<p>想象一个内壁能完美反光的空盒。我们从外面同时送入两束能量相等、方向相反的光，再关好盒子。光在里面来回反射，不漏出去。盒子整体仍然静止。</p>
+<details><summary>先猜一猜，再打开答案</summary>
+<p><strong>会。整个盒子的质量增加了一点点。</strong>两束光的动量方向相反，可以抵消。能量却没有方向，两份能量会相加。现在我们称的是“盒子和里面的光”这个整体，它可以静止，所以能用刚才的静止能量公式。</p>
+<p>从外面多装进 1 焦耳的能量，整体质量就增加 1/c² 千克，约为 1.11 × 10⁻¹⁷ 千克。这里增加的是整个系统的质量，每个光子的静止质量依然是零。</p>
+<p>再换一个条件。假如盒子里原本就有电池和灯，关好后才开灯，能量一点也没漏出去，整体质量就不会增加。电池少掉的能量，成了盒内的光和热。</p>
+</details>
+</aside>
+</section>
+<section class="quiz" id="check">
+<div class="kicker">合上书之前</div><h2>把这束光讲给同桌听</h2>
+<p>试试这三个小问题。每次选择后，都能看到理由。</p>
+<div class="q"><p>1．同一种红光，在相同时间、相同面积内收到的光子数翻倍，什么变了？</p><div class="buttons"><button>每个光子的能量翻倍</button><button>总能量翻倍</button></div><div class="msg" aria-live="polite"></div></div>
+<div class="q"><p>2．每次只让一个光子通过双缝，不记录它走哪条缝。积累很多次，会看到什么？</p><div class="buttons"><button>亮点排成明暗条纹</button><button>只有两道亮线</button></div><div class="msg" aria-live="polite"></div></div>
+<div class="q"><p>3．太阳帆受到光的推力，说明了什么？</p><div class="buttons"><button>光子一定有静止质量</button><button>光能传递动量</button></div><div class="msg" aria-live="polite"></div></div>
+<p class="last serif">下次吃到一颗甜番茄，想想那束光。它穿过真空，在叶片里交出能量。如果落在一面太空中的镜子上，它还能轻轻推一把。光子能传递能量和动量，静止质量却为零。</p>
+</section>
+<details class="sources"><summary>继续探索 · 教材与真实实验</summary>
+<ul>
+<li><a href="https://openstax.org/books/concepts-biology/pages/5-1-overview-of-photosynthesis">OpenStax《生物学概念》· 光合作用</a>　糖的原料与能量来源。</li>
+<li><a href="https://www.energy.gov/cmei/systems/solar-photovoltaic-cell-basics">美国能源部 · 光伏电池基础</a>　光怎样使电子获得能量。</li>
+<li><a href="https://www.energy.gov/science/doe-explainsphotons">美国能源部 · 认识光子</a>　电磁波与光子的关系。</li>
+<li><a href="https://sciencedemonstrations.fas.harvard.edu/presentations/single-photon-interference">哈佛大学 · 单光子干涉演示</a>　观察干涉条纹如何逐渐显现。</li>
+<li>OpenStax《大学物理》· <a href="https://openstax.org/books/college-physics-2e/pages/29-3-photon-energies-and-the-electromagnetic-spectrum">光子能量</a>、<a href="https://openstax.org/books/college-physics/pages/29-4-photon-momentum">光子动量</a>与<a href="https://openstax.org/books/university-physics-volume-2/pages/16-4-momentum-and-radiation-pressure">辐射压力</a>。</li>
+<li><a href="https://science.nasa.gov/sun/how-nasa-uses-and-improves-solar-power/">美国国家航空航天局 · 太空中的太阳能</a>　看看真正的太阳帆。</li>
+<li><a href="https://courses.physics.illinois.edu/phys419/sp2018/lectures/Lecture10.pdf#page=15">伊利诺伊大学 · 相对论讲义，第 15 页</a>　为什么要区分单个光子和装光的盒子。</li>
+</ul>
+<p class="small">以上为英文延伸阅读，打开链接需要联网。本期正文与模拟可离线使用。</p></details>
+</main>
+<footer class="wrap"><span>好奇物理　/　把身边的小事问到底。</span><a href="#top">回到窗台 ↑</a></footer>
+<script>
+'use strict';
+const $=s=>document.getElementById(s),all=q=>Array.from(document.querySelectorAll(q));
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+let play=!motion.matches,phase=0,prev=0,frame=0;
+function paint(t){
+ const a=t*Math.PI*2,s=Math.sin(a);
+ $('boat').setAttribute('transform','translate('+(37*s)+' '+(1.8*Math.sin(a*4))+') rotate('+(1.3*Math.sin(a*4))+' 608 398)');
+ $('birds').setAttribute('transform','translate('+(-18*s)+' '+(6*Math.sin(a*2))+')');
+ $('glints').setAttribute('opacity',.6+.38*Math.cos(a*3));
+}
+function animate(ts){
+ if(!play)return;
+ if(prev)phase=(phase+Math.min(80,ts-prev)*Number($('speed').value)/18000)%1;
+ prev=ts;paint(phase);frame=requestAnimationFrame(animate);
+}
+function sync(){
+ cancelAnimationFrame(frame);prev=0;
+ $('toggle').querySelector('span').textContent=play?'暂停':'播放';
+ $('togicon').setAttribute('d',play?'M4 3H8V17H4ZM12 3H16V17H12Z':'M4 2L18 10L4 18Z');
+ if(play)frame=requestAnimationFrame(animate)
+}
+$('toggle').onclick=()=>{play=!play;sync()};
+$('restart').onclick=()=>{phase=0;paint(0);play=true;sync()};
+$('speed').oninput=()=>{$('rate').textContent=$('speed').value+'×'};
+motion.addEventListener?.('change',ev=>{play=!ev.matches;sync()});sync();
+function selectIn(group,value){
+ all('#'+group+' button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===value)));
+}
+function onChoice(group,fn){
+ all('#'+group+' button[data-v]').forEach(b=>b.onclick=()=>fn(+b.dataset.v));
+}
+let slit=2,count=1;
+const dotSets=[[],[],[]];
+function sample(mode){
+ let x,z,u;
+ do{x=Math.random()-.5;z=Math.PI*x*1.65;u=(z?Math.sin(z)/z:1)**2*(mode===2?Math.cos(Math.PI*8*x)**2:1)}while(Math.random()>u);
+ return [x+.5,.04+.92*Math.random()];
+}
+function detect(){
+ const canvas=$('detector'),ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,pts=dotSets[slit];
+ while(pts.length<count)pts.push(sample(slit));
+ ctx.clearRect(0,0,w,h);ctx.fillStyle='#ffdf8c';
+ const radius=count<12?9:count<300?4.4:2;
+ ctx.globalAlpha=count<300?1:.8;
+ const verticalScale=matchMedia('(max-width:740px)').matches ? .58 : 1;
+ for(let i=0;i<count;i++){
+ let [x,y]=pts[i];ctx.beginPath();ctx.ellipse(x*w,y*h,radius,radius*verticalScale,0,0,Math.PI*2);ctx.fill()
+ }
+ ctx.globalAlpha=1;
+ $('nHits').textContent='已记录 '+count.toLocaleString('zh-CN')+' 个点';
+ $('seen').textContent=count===1?'一次只记录到一个点。只看这个点，猜不出下一个会落在哪里。':count<600?'每一次都有一个确定的落点。点还比较少，继续积累，找找看有没有规律。':slit===2?'注意那些几乎没有亮点的窄条。两条缝都开着，许多落点逐渐排出明暗相间的干涉条纹。':'密集的细条纹消失了，中央剩下一片宽亮带。这是单缝衍射中央区域的样子。重新打开双缝试试。';
+ canvas.setAttribute('aria-label',slit+' 条缝，'+$('nHits').textContent+'。'+$('seen').textContent);
+ selectIn('counts',count);selectIn('slits',slit);
+ $('add').disabled=count>=20000;
+}
+onChoice('counts',v=>{count=v;detect()});onChoice('slits',v=>{slit=v;detect()});
+$('add').onclick=()=>{count++;detect()};detect();
+const hue=[[400,'紫光','#bf9bff'],[450,'蓝光','#72adff'],[485,'青光','#5adafa'],[500,'绿光','#59edbb'],[555,'绿光','#bcec71'],[570,'黄光','#ffe66f'],[590,'橙光','#ffb650'],[620,'红光','#ff8359'],[650,'红光','#ff7363'],[700,'红光','#ff6869']];
+function light(){
+ const l=+$('lambda').value,n=+$('quantity').value,E=1239.841984/l;
+ const [_,name,color]=hue.filter(a=>a[0]<=l).pop();
+ $('waveRead').textContent=name+' · '+l+' 纳米';$('quantityRead').textContent=n+' 个';
+ $('one').textContent=E.toFixed(2)+' eV';$('total').textContent=(E*n).toFixed(2)+' eV';
+ $('oneBar').style.width=400/l*10+'%';$('totalBar').style.width=n*400/l*10+'%';
+ let d='';for(let x=0;x<=720;x++)d+=(x?'L':'M')+x+' '+(65-43*Math.sin(2*Math.PI*x*4/l)).toFixed(2);
+ $('wavePath').setAttribute('d',d);$('wavePath').setAttribute('stroke',color);
+ const r=n*450/l;
+ $('compare').textContent='和 1 个 450 nm 的蓝光光子相比，这 '+n+' 个'+name+'光子的总能量'+(r===1?'恰好相同。':'约为它的 '+r.toFixed(2)+' 倍。')+(n===1?'试着把数量调到 2，看看哪一栏变了。':'改变数量，单个光子的能量保持不变。');
+}
+$('lambda').oninput=$('quantity').oninput=light;
+$('blue').onclick=()=>{$('lambda').value=450;light()};$('red').onclick=()=>{$('lambda').value=650;light()};light();
+let factor=2;
+function push(){
+ const p=+$('power').value,f=factor*p/299792458*1e6,sz=factor*p/4000*202,head=Math.min(sz*.55,18),hh=Math.min(sz*.5,14);
+ $('watts').textContent=p.toLocaleString('zh-CN')+' 瓦';$('force').textContent=f.toFixed(2)+' 微牛';
+ $('reflected').style.display=factor===2?'':'none';$('sail').setAttribute('fill',factor===2?'url(#foil)':'#163540');
+ $('rays').setAttribute('opacity',p ? .28+.72*p/2000 : 0);
+ $('thrust').setAttribute('d',p?'M484 105h'+(sz-head)+'V'+(109-hh)+'L'+(484+sz)+' 109L'+(484+sz-head)+' '+(109+hh)+'V113H484Z':'');
+ $('pushText').textContent=!p?'关掉光源，光压产生的推力就归零了。':factor===2?'光被原路反射，动量由向右变成向左。帆得到的推力约为完全吸收时的两倍。':'帆吸收了光，接收了入射光的动量。保持光功率不变，试试让光反弹回去。';
+ selectIn('finish',factor);
+}
+$('power').oninput=push;onChoice('finish',v=>{factor=v;push()});push();
+const answers=[
+ [1,'同色单色光的频率不变，每个光子的能量就不变。份数翻倍，总能量也翻倍。'],
+ [0,'每次是一个点，积累许多次，就能看出两条路径的干涉规律。'],
+ [1,'帆接收了光传来的动量。对光子，p = E/c，静止质量为零也能有动量。']
+];
+all('.q').forEach((q,i)=>{
+ const [correct,reply]=answers[i],bs=Array.from(q.querySelectorAll('button'));
+ bs.forEach((b,j)=>b.onclick=()=>{
+ bs.forEach(a=>a.setAttribute('aria-pressed',String(a===b)));
+ q.querySelector('.msg').textContent=(j===correct?'答对了。':'再想一想。')+reply;
+ });
+ let solution=document.createElement('p');solution.className='printonly';solution.textContent=reply;q.appendChild(solution)
+});
+let opened,backup;
+window.addEventListener('beforeprint',()=>{
+ opened=all('details:not([open])');opened.forEach(el=>el.open=true);
+ backup=[slit,count];slit=2;count=8000;detect();
+});
+window.addEventListener('afterprint',()=>{
+ opened?.forEach(el=>el.open=false);
+ if(backup){[slit,count]=backup;detect()}
+});
+</script>
+</body>
+</html>
